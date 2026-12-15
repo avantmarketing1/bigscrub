@@ -1,0 +1,34 @@
+---
+import SpeciesCollectionView from '../../../components/SpeciesCollectionView.astro';
+import { getCatalog } from '../../../lib/catalog';
+import { filterSpeciesByHub, type SpeciesHubConfig } from '../../../lib/species-hubs';
+
+export function getStaticPaths() {
+  const letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  return letters.map((letter) => ({
+    params: { letter },
+    props: { letter },
+  }));
+}
+
+const { letter } = Astro.props as { letter: string };
+const upper = letter.toUpperCase();
+const catalog = getCatalog();
+const count = filterSpeciesByHub(catalog.species, { letter: upper }).length;
+
+const hub: SpeciesHubConfig = {
+  slug: `az-${letter}`,
+  canonicalPath: `/species/a-z/${letter}`,
+  eyebrow: `Alphabetical Species Index · Letter ${upper}`,
+  title: `Big Scrub Species Starting with "${upper}"`,
+  seoTitle: `Big Scrub Flora, Fauna & Fungi Starting with ${upper} (${count} Native Species)`,
+  description: `Alphabetical directory of ${count} verified native Big Scrub plants, animals, and rainforest fungi whose common names begin with the letter ${upper}.`,
+  intro: `Browse all ${count} verified native Big Scrub rainforest plants, wildlife, and fungi beginning with "${upper}", or switch filters below to refine by kingdom, reserve, or family.`,
+  heroImage: '/hero-species.webp',
+  heroAlt: `Big Scrub rainforest flora and fauna alphabetical index ${upper}`,
+  bannerVariant: 'canopy',
+  filters: { letter: upper },
+};
+---
+
+<SpeciesCollectionView hub={hub} />

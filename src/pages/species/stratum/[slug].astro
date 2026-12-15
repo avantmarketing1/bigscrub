@@ -1,0 +1,34 @@
+---
+import SpeciesCollectionView from '../../../components/SpeciesCollectionView.astro';
+import { getCatalog } from '../../../lib/catalog';
+import { filterSpeciesByHub, STRATUM_META, type SpeciesHubConfig } from '../../../lib/species-hubs';
+import type { FloraStratum } from '../../../data/types';
+
+export function getStaticPaths() {
+  return (Object.keys(STRATUM_META) as FloraStratum[]).map((stratum) => ({
+    params: { slug: stratum },
+    props: { stratum },
+  }));
+}
+
+const { stratum } = Astro.props as { stratum: FloraStratum };
+const catalog = getCatalog();
+const meta = STRATUM_META[stratum];
+const count = filterSpeciesByHub(catalog.species, { stratum }).length;
+
+const hub: SpeciesHubConfig = {
+  slug: `stratum-${stratum}`,
+  canonicalPath: `/species/stratum/${stratum}`,
+  eyebrow: `Rainforest Structural Layer · ${meta.label}`,
+  title: meta.title,
+  seoTitle: `${meta.title} (${count} Native Big Scrub Species)`,
+  description: `${meta.intro} Browse ${count} verified native ${stratum} species for Big Scrub identification and multi-strata regeneration.`,
+  intro: `${meta.intro} Showing ${count} verified native species in the ${stratum} stratum.`,
+  heroImage: '/hero-regeneration.webp',
+  heroAlt: `Big Scrub rainforest ${stratum} vegetation stratum`,
+  bannerVariant: 'canopy',
+  filters: { stratum },
+};
+---
+
+<SpeciesCollectionView hub={hub} extraBreadcrumbs={[{ name: 'Native Plants', path: '/species/plants' }]} />

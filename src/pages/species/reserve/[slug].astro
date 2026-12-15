@@ -1,0 +1,39 @@
+---
+import SpeciesCollectionView from '../../../components/SpeciesCollectionView.astro';
+import { getCatalog } from '../../../lib/catalog';
+import { filterSpeciesByHub, type SpeciesHubConfig } from '../../../lib/species-hubs';
+import type { RemnantRecord } from '../../../data/types';
+
+export function getStaticPaths() {
+  const catalog = getCatalog();
+  return catalog.remnants.map((remnant) => ({
+    params: { slug: remnant.slug },
+    props: { remnant },
+  }));
+}
+
+const { remnant } = Astro.props as { remnant: RemnantRecord };
+const catalog = getCatalog();
+const count = filterSpeciesByHub(catalog.species, { remnant: remnant.slug }).length;
+
+const hub: SpeciesHubConfig = {
+  slug: `reserve-${remnant.slug}`,
+  canonicalPath: `/species/reserve/${remnant.slug}`,
+  eyebrow: `Big Scrub Reserve Species Checklist · ${remnant.suburb} (${remnant.lga})`,
+  title: `Species Recorded at ${remnant.name}`,
+  seoTitle: `${remnant.name} Species Checklist (${count} Native Plants, Wildlife & Fungi)`,
+  description: `Explore ${count} peer-verified native plants, birds, mammals, frogs, reptiles, invertebrates, and fungi recorded at ${remnant.name} in ${remnant.suburb}, NSW. Sensitive Endangered locations withheld per NSW BioNet guidelines.`,
+  intro: `Browse ${count} verified native flora, fauna, and fungi species documented at ${remnant.name} (${remnant.area_ha} ha, ${remnant.suburb}). Exact localities of Endangered and Critically Endangered species are automatically generalized per NSW BioNet geoprivacy guidelines.`,
+  heroImage: '/hero-visit.webp',
+  heroAlt: `${remnant.name} Big Scrub subtropical rainforest canopy`,
+  bannerVariant: 'canopy',
+  filters: { remnant: remnant.slug },
+};
+---
+
+<SpeciesCollectionView
+  hub={hub}
+  extraBreadcrumbs={[{ name: 'Visitor Guides', path: '/visit' }]}
+  reserveGuideSlug={remnant.slug}
+  reserveGuideName={remnant.name}
+/>

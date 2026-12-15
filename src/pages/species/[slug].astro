@@ -1,29 +1,46 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ConversionBanner from '../../components/ConversionBanner.astro';
+import SpeciesCollectionView from '../../components/SpeciesCollectionView.astro';
 import { getCatalog, renderSimpleMarkdown, speciesLargeUrl } from '../../lib/catalog';
+import { familyToSlug, getTopLevelSpeciesHubs, GROUP_TO_SLUG, type SpeciesHubConfig } from '../../lib/species-hubs';
 import { TAXON_GROUP_LABELS, type SpeciesRecord } from '../../data/types';
 
 export function getStaticPaths() {
   const catalog = getCatalog();
-  return catalog.species.map((species) => ({
-    params: { slug: species.slug },
-    props: { species },
+  const hubs = getTopLevelSpeciesHubs(catalog).map((hub) => ({
+    params: { slug: hub.slug },
+    props: { kind: 'hub' as const, hub },
   }));
+  const speciesPages = catalog.species.map((species) => ({
+    params: { slug: species.slug },
+    props: { kind: 'species' as const, species },
+  }));
+  return [...hubs, ...speciesPages];
 }
 
-const { species } = Astro.props as { species: SpeciesRecord };
+const props = Astro.props as
+  | { kind: 'hub'; hub: SpeciesHubConfig; species?: undefined }
+  | { kind: 'species'; species: SpeciesRecord; hub?: undefined };
+
+const isHub = props.kind === 'hub';
+const hub = isHub ? props.hub : null;
+const species = !isHub ? props.species : null;
 const catalog = getCatalog();
 
-const largeImg = speciesLargeUrl(species);
-const media = species.media?.[0];
-const remnantsHere = (species.remnant_slugs || [])
-  .map((slug) => catalog.remnants.find((r) => r.slug === slug))
-  .filter((r): r is NonNullable<typeof r> => Boolean(r));
+const largeImg = species ? speciesLargeUrl(species) : null;
+const media = species?.media?.[0];
+const remnantsHere = species
+  ? (species.remnant_slugs || [])
+      .map((slug) => catalog.remnants.find((r) => r.slug === slug))
+      .filter((r): r is NonNullable<typeof r> => Boolean(r))
+  : [];
 
-const relatedSameGroup = catalog.species
-  .filter((s) => s.slug !== species.slug && s.taxon_group === species.taxon_group)
-  .slice(0, 4);
+const relatedSameGroup = species
+  ? catalog.species
+      .filter((s) => s.slug !== species.slug && s.taxon_group === species.taxon_group)
+      .slice(0, 4)
+  : [];
 
 const relLabel: Record<string, string> = {
   feeds_on: 'Feeds on',
@@ -45,40 +62,55 @@ const relLabelReverse: Record<string, string> = {
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const taxonSchema = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Taxon',
-    name: species.common_name,
-    scientificName: species.scientific_name,
-    taxonRank: 'species',
-    url: `https://bigscrub.com.au/species/${species.slug}`,
-    description: species.summary,
-    ...(largeImg && media
-      ? {
-          image: {
-            '@type': 'ImageObject',
-            contentUrl: `https://bigscrub.com.au${largeImg}`,
-            creditText: `${media.photographer_name} (${media.license_code})`,
-            license: media.license_url,
+const taxonSchema = species
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Taxon',
+        name: species.common_name,
+        scientificName: species.scientific_name,
+        taxonRank: 'species',
+        url: `https://bigscrub.com.au/species/${species.slug}`,
+        description: species.summary,
+        ...(largeImg && media
+          ? {
+              image: {
+                '@type': 'ImageObject',
+                contentUrl: `https://bigscrub.com.au${largeImg}`,
+                creditText: `${media.photographer_name} (${media.license_code})`,
+                license: media.license_url,
+              },
+            }
+          : {}),
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://bigscrub.com.au' },
+          { '@type': 'ListItem', position: 2, name: 'Species Database', item: 'https://bigscrub.com.au/species' },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: TAXON_GROUP_LABELS[species.taxon_group],
+            item: `https://bigscrub.com.au/species/${GROUP_TO_SLUG[species.taxon_group]}`,
           },
-        }
-      : {}),
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://bigscrub.com.au' },
-      { '@type': 'ListItem', position: 2, name: 'Species Database', item: 'https://bigscrub.com.au/species' },
-      { '@type': 'ListItem', position: 3, name: species.common_name, item: `https://bigscrub.com.au/species/${species.slug}` },
-    ],
-  },
-];
+          { '@type': 'ListItem', position: 4, name: species.common_name, item: `https://bigscrub.com.au/species/${species.slug}` },
+        ],
+      },
+    ]
+  : [];
 
-const isThreatened = ['Vulnerable', 'Endangered', 'Critically Endangered'].includes(species.nsw_status);
+const isThreatened = species
+  ? ['Vulnerable', 'Endangered', 'Critically Endangered'].includes(species.nsw_status)
+  : false;
+const groupHubUrl = species ? `/species/${GROUP_TO_SLUG[species.taxon_group]}` : '/species';
+const familyHubUrl = species ? `/species/family/${familyToSlug(species.family)}` : '/species';
 ---
 
+{isHub && hub ? (
+  <SpeciesCollectionView hub={hub} />
+) : species && (
 <BaseLayout
   title={`${species.common_name} (${species.scientific_name}) · Big Scrub Rainforest NSW`}
   description={species.summary}
@@ -104,13 +136,13 @@ const isThreatened = ['Vulnerable', 'Endangered', 'Critically Endangered'].inclu
         <div class="lg:col-span-6">
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <a
-              href={`/species?group=${encodeURIComponent(species.taxon_group)}`}
+              href={groupHubUrl}
               class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-mist-100 font-semibold transition-colors"
             >
               {TAXON_GROUP_LABELS[species.taxon_group]}
             </a>
             <a
-              href={`/species?family=${encodeURIComponent(species.family)}`}
+              href={familyHubUrl}
               class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 font-mono text-mist-100/80 transition-colors"
             >
               Family: {species.family}
@@ -433,3 +465,4 @@ const isThreatened = ['Vulnerable', 'Endangered', 'Critically Endangered'].inclu
     )}
   </div>
 </BaseLayout>
+)}

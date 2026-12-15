@@ -1,82 +1,23 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHero from '../../components/PageHero.astro';
-import SpeciesDirectory from '../../components/SpeciesDirectory';
-import ConversionBanner from '../../components/ConversionBanner.astro';
-import { getCatalog, speciesThumbUrl } from '../../lib/catalog';
+import SpeciesCollectionView from '../../components/SpeciesCollectionView.astro';
+import { getCatalog } from '../../lib/catalog';
+import type { SpeciesHubConfig } from '../../lib/species-hubs';
 
 const catalog = getCatalog();
 
-const initialItems = catalog.species.map((sp) => ({
-  slug: sp.slug,
-  scientific_name: sp.scientific_name,
-  common_name: sp.common_name,
-  kingdom: sp.kingdom,
-  taxon_group: sp.taxon_group,
-  family: sp.family,
-  nsw_status: sp.nsw_status,
-  is_big_scrub_endemic: sp.is_big_scrub_endemic,
-  is_keystone: sp.is_keystone,
-  summary: sp.summary,
-  stratum: sp.flora?.stratum,
-  is_koala_food_tree: sp.flora?.is_koala_food_tree,
-  is_bush_food: sp.flora?.is_bush_food,
-  myrtle_rust_risk: sp.flora?.myrtle_rust_risk,
-  // Respect NSW BioNet geoprivacy: hide exact remnant locations for sensitive Endangered species
-  remnant_slugs: sp.is_sensitive_location ? [] : sp.remnant_slugs || [],
-  thumb_url: speciesThumbUrl(sp),
-  photographer_name: sp.media?.[0]?.photographer_name || null,
-  license_code: sp.media?.[0]?.license_code || null,
-}));
-
-const remnantOptions = catalog.remnants.map((r) => ({
-  slug: r.slug,
-  name: r.name,
-  suburb: r.suburb,
-  species_count: initialItems.filter((sp) => sp.remnant_slugs.includes(r.slug)).length,
-}));
+const hub: SpeciesHubConfig = {
+  slug: 'all',
+  canonicalPath: '/species',
+  eyebrow: 'Peer-Verified CC-BY Biodiversity Atlas · 13 Big Scrub Reserves',
+  title: 'Big Scrub Native Species Database',
+  seoTitle: `Big Scrub Native Species Database (${catalog.stats.total_species} Flora, Fauna & Fungi)`,
+  description: `Searchable, peer-verified database of ${catalog.stats.flora_count} native plants, ${catalog.stats.fauna_count} native animals, and ${catalog.stats.fungi_count} rainforest fungi across all 13 Big Scrub reserves in North-East NSW.`,
+  intro: `Explore ${catalog.stats.flora_count} native plants, ${catalog.stats.fauna_count} native animals, and ${catalog.stats.fungi_count} rainforest fungi recorded across North-East NSW’s 13 Big Scrub reserves—including ${catalog.stats.threatened_count} threatened species. Browse by kingdom, taxon group, reserve, family, or A–Z.`,
+  heroImage: '/hero-species.webp',
+  heroAlt: 'Lush emerald foliage, ferns, and dappled sunlight inside the Big Scrub subtropical rainforest understorey',
+  bannerVariant: 'canopy',
+  filters: {},
+};
 ---
 
-<BaseLayout
-  title={`Big Scrub Native Species Database (${catalog.stats.total_species}+ Flora, Fauna & Fungi)`}
-  description="Comprehensive, peer-verified database of native plants, birds, mammals, reptiles, frogs, invertebrates, and rainforest fungi across all 13 Big Scrub remnants in North-East NSW."
-  canonicalPath="/species"
-  ogImage="https://bigscrub.com.au/hero-species.webp"
->
-  <PageHero
-    image="/hero-species.webp"
-    alt="Lush emerald foliage, ferns, and dappled sunlight inside the Big Scrub subtropical rainforest understorey"
-    paddingClass="py-16 sm:py-20"
-  >
-    <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">
-      Peer-Verified CC-BY Biodiversity Atlas · 13 Big Scrub Reserves
-    </p>
-    <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">
-      Big Scrub Native Species Database
-    </h1>
-    <p class="mt-4 text-base text-mist-100/85 max-w-3xl leading-relaxed">
-      Explore <strong>{catalog.stats.flora_count} native plants</strong>, <strong>{catalog.stats.fauna_count} native animals</strong>,
-      and <strong>{catalog.stats.fungi_count} rainforest fungi</strong> recorded across North-East NSW’s 13 Big Scrub reserves—including{' '}
-      <strong>{catalog.stats.threatened_count} threatened species</strong>. Filter by reserve, taxonomic family, A–Z, or rainforest stratum.
-    </p>
-    <div class="mt-6 flex flex-wrap gap-3">
-      <a
-        href="/species/threatened"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-700/90 hover:bg-rose-600 text-white text-xs font-bold shadow-sm transition-colors"
-      >
-        Explore {catalog.stats.threatened_count} Threatened Big Scrub Species (NSW / EPBC) &rarr;
-      </a>
-      <a
-        href="/regeneration"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-mist-50 border border-white/20 text-xs font-semibold transition-colors"
-      >
-        Match Plants to Your Block &rarr;
-      </a>
-    </div>
-  </PageHero>
-
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-12">
-    <SpeciesDirectory client:load initialItems={initialItems} remnants={remnantOptions} />
-    <ConversionBanner variant="canopy" source="species-directory-bottom" />
-  </section>
-</BaseLayout>
+<SpeciesCollectionView hub={hub} />

@@ -1,0 +1,180 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from './PageHero.astro';
+import SpeciesDirectory from './SpeciesDirectory';
+import ConversionBanner from './ConversionBanner.astro';
+import { getCatalog } from '../lib/catalog';
+import {
+  buildCollectionJsonLd,
+  buildCompactDirectoryData,
+  filterSpeciesByHub,
+  type SpeciesHubConfig,
+} from '../lib/species-hubs';
+
+interface Props {
+  hub: SpeciesHubConfig;
+  extraBreadcrumbs?: Array<{ name: string; path: string }>;
+  reserveGuideSlug?: string;
+  reserveGuideName?: string;
+}
+
+const { hub, extraBreadcrumbs = [], reserveGuideSlug, reserveGuideName } = Astro.props;
+const catalog = getCatalog();
+const { items, remnants } = buildCompactDirectoryData(catalog);
+const matched = filterSpeciesByHub(catalog.species, hub.filters);
+const matchedSlugs = new Set(matched.map((s) => s.slug));
+const matchedCompact = items.filter((it) => matchedSlugs.has(it.slug));
+const previewItems = matchedCompact.slice(0, 12);
+
+const jsonLd = buildCollectionJsonLd(hub.title, hub.description, hub.canonicalPath, matched, extraBreadcrumbs);
+
+const quickNavLinks = [
+  { href: '/species', label: `All (${catalog.stats.total_species})` },
+  { href: '/species/plants', label: `Plants (${catalog.stats.flora_count})` },
+  { href: '/species/animals', label: `Animals (${catalog.stats.fauna_count})` },
+  { href: '/species/fungi', label: `Fungi (${catalog.stats.fungi_count})` },
+  { href: '/species/trees', label: 'Trees' },
+  { href: '/species/birds', label: 'Birds' },
+  { href: '/species/ferns', label: 'Ferns' },
+  { href: '/species/orchids', label: 'Orchids' },
+  { href: '/species/vines', label: 'Vines' },
+  { href: '/species/frogs', label: 'Frogs' },
+  { href: '/species/mammals', label: 'Mammals' },
+  { href: '/species/reptiles', label: 'Reptiles' },
+  { href: '/species/invertebrates', label: 'Invertebrates' },
+  { href: '/species/bush-food', label: 'Bush Food' },
+  { href: '/species/koala-trees', label: 'Koala Trees' },
+  { href: '/species/threatened', label: `Threatened (${catalog.stats.threatened_count})` },
+];
+---
+
+<BaseLayout
+  title={`${hub.seoTitle} · Big Scrub Rainforest NSW`}
+  description={hub.description}
+  canonicalPath={hub.canonicalPath}
+  ogImage={`https://bigscrub.com.au${hub.heroImage}`}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    image={hub.heroImage}
+    alt={hub.heroAlt}
+    paddingClass="py-14 sm:py-18"
+  >
+    {hub.canonicalPath !== '/species' && (
+      <a href="/species" class="inline-block mb-3 text-xs font-semibold text-fern-400 hover:underline">
+        &larr; All {catalog.stats.total_species} Big Scrub Species
+      </a>
+    )}
+    <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">
+      {hub.eyebrow}
+    </p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">
+      {hub.title}
+    </h1>
+    <p class="mt-4 text-base text-mist-100/85 max-w-3xl leading-relaxed">
+      {hub.intro}
+    </p>
+
+    <div class="mt-6 flex flex-wrap gap-3">
+      {reserveGuideSlug && reserveGuideName && (
+        <a
+          href={`/visit/${reserveGuideSlug}`}
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-fern-500 hover:bg-fern-400 text-canopy-950 text-xs font-bold shadow-sm transition-colors"
+        >
+          Read {reserveGuideName} Visitor Guide &amp; Map &rarr;
+        </a>
+      )}
+      <a
+        href="/species/threatened"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-700/90 hover:bg-rose-600 text-white text-xs font-bold shadow-sm transition-colors"
+      >
+        {catalog.stats.threatened_count} Threatened Species (NSW / EPBC) &rarr;
+      </a>
+      <a
+        href="/regeneration"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-mist-50 border border-white/20 text-xs font-semibold transition-colors"
+      >
+        Match Plants to Your Block &rarr;
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <!-- Server-rendered crawlable SEO hub navigation pills (100% indexable HTML links) -->
+    <nav aria-label="Browse Species Categories" class="flex flex-wrap items-center gap-2">
+      {quickNavLinks.map((lnk) => {
+        const active = hub.canonicalPath === lnk.href;
+        return (
+          <a
+            href={lnk.href}
+            class:list={[
+              'px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors',
+              active
+                ? 'bg-canopy-800 dark:bg-fern-500 text-white dark:text-canopy-950 border-canopy-800 dark:border-fern-500'
+                : 'bg-white border-mist-200 text-ink-700 hover:border-canopy-600/50 hover:text-canopy-900',
+            ]}
+          >
+            {lnk.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <SpeciesDirectory
+      client:load
+      initialItems={previewItems}
+      initialMatchedCount={matchedCompact.length}
+      remnants={remnants}
+      initialKingdom={hub.filters.kingdom || ''}
+      initialGroup={hub.filters.group || ''}
+      initialFamily={hub.filters.family || ''}
+      initialRemnant={hub.filters.remnant || ''}
+      initialStratum={hub.filters.stratum || ''}
+      initialLetter={hub.filters.letter || ''}
+      initialThreatenedOnly={Boolean(hub.filters.threatenedOnly)}
+      initialBushFoodOnly={Boolean(hub.filters.bushFoodOnly)}
+      initialKoalaOnly={Boolean(hub.filters.koalaOnly)}
+    />
+
+    <!-- Crawlable Reserve & Stratum Footer Links for Search Engine Discovery -->
+    <div class="rounded-2xl bg-white border border-mist-200 p-6 space-y-4">
+      <h2 class="font-serif text-xl font-bold text-canopy-900">Browse Species by Big Scrub Reserve</h2>
+      <div class="flex flex-wrap gap-2">
+        {remnants.map((r) => (
+          <a
+            href={`/species/reserve/${r.slug}`}
+            class:list={[
+              'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors',
+              hub.filters.remnant === r.slug
+                ? 'bg-canopy-800 text-white border-canopy-800'
+                : 'bg-mist-50 border-mist-200 text-ink-700 hover:border-canopy-600/50',
+            ]}
+          >
+            {r.name} ({r.species_count})
+          </a>
+        ))}
+      </div>
+
+      <div class="pt-4 border-t border-mist-100">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-500 mb-2">Browse Flora by Rainforest Stratum</h3>
+        <div class="flex flex-wrap gap-2">
+          {(['emergent', 'canopy', 'midstorey', 'understorey', 'groundcover', 'vine', 'epiphyte'] as const).map((st) => (
+            <a
+              href={`/species/stratum/${st}`}
+              class:list={[
+                'px-3 py-1 rounded-lg text-xs font-medium border capitalize transition-colors',
+                hub.filters.stratum === st
+                  ? 'bg-canopy-800 text-white border-canopy-800'
+                  : 'bg-mist-50 border-mist-200 text-ink-700 hover:border-canopy-600/50',
+              ]}
+            >
+              {st}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <ConversionBanner variant={hub.bannerVariant || 'canopy'} source={`species-hub-${hub.slug}`} />
+  </section>
+</BaseLayout>

@@ -457,6 +457,35 @@ async function main() {
   );
   console.log(`📦 Wrote Astro SSG snapshot to ${snapshotPath}`);
 
+  // Also write compact public/data/species-index.json so collection hub HTML stays ~25KB (fast LCP & deploys)
+  const indexPath = path.join(ROOT, 'public', 'data', 'species-index.json');
+  fs.mkdirSync(path.dirname(indexPath), { recursive: true });
+  fs.writeFileSync(
+    indexPath,
+    JSON.stringify(
+      publishedSpecies.map((sp) => ({
+        slug: sp.slug,
+        scientific_name: sp.scientific_name,
+        common_name: sp.common_name,
+        kingdom: sp.kingdom,
+        taxon_group: sp.taxon_group,
+        family: sp.family,
+        nsw_status: sp.nsw_status,
+        is_big_scrub_endemic: sp.is_big_scrub_endemic,
+        is_keystone: sp.is_keystone,
+        summary: sp.summary,
+        stratum: sp.flora?.stratum,
+        is_koala_food_tree: Boolean(sp.flora?.is_koala_food_tree),
+        is_bush_food: Boolean(sp.flora?.is_bush_food),
+        myrtle_rust_risk: sp.flora?.myrtle_rust_risk,
+        remnant_slugs: sp.is_sensitive_location ? [] : sp.remnant_slugs || [],
+        thumb_url: sp.media?.[0]?.r2_key_thumb ? `/media/${sp.media[0].r2_key_thumb}` : null,
+        photographer_name: sp.media?.[0]?.photographer_name || null,
+        license_code: sp.media?.[0]?.license_code || null,
+      }))
+    )
+  );
+
   // Step 5: Generate safe, additive D1 migration (0004_expand_atlas.sql) that preserves existing species IDs & sightings!
   const sqlLines: string[] = [
     '-- Auto-generated Big Scrub Comprehensive Core Atlas Expansion (Idempotent & Sightings-Safe)',

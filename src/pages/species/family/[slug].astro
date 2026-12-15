@@ -1,0 +1,46 @@
+---
+import SpeciesCollectionView from '../../../components/SpeciesCollectionView.astro';
+import { getCatalog } from '../../../lib/catalog';
+import { familyToSlug, filterSpeciesByHub, type SpeciesHubConfig } from '../../../lib/species-hubs';
+
+export function getStaticPaths() {
+  const catalog = getCatalog();
+  const families = new Map<string, { name: string; count: number }>();
+  for (const sp of catalog.species) {
+    if (!sp.family || sp.family === 'Unknown') continue;
+    const slug = familyToSlug(sp.family);
+    if (!slug) continue;
+    const prev = families.get(slug);
+    if (prev) prev.count++;
+    else families.set(slug, { name: sp.family, count: 1 });
+  }
+  // Pre-render all families with 2+ species for rich, non-thin SEO pages (1-species families handled dynamically at edge)
+  return Array.from(families.entries())
+    .filter(([, info]) => info.count >= 2)
+    .map(([slug, info]) => ({
+      params: { slug },
+      props: { slug, familyName: info.name },
+    }));
+}
+
+const { slug, familyName } = Astro.props as { slug: string; familyName: string };
+const catalog = getCatalog();
+const matched = filterSpeciesByHub(catalog.species, { family: familyName });
+const primaryKingdom = matched[0]?.kingdom || 'plantae';
+
+const hub: SpeciesHubConfig = {
+  slug: `family-${slug}`,
+  canonicalPath: `/species/family/${slug}`,
+  eyebrow: `Taxonomic Family · ${familyName}`,
+  title: `${familyName} Species of the Big Scrub`,
+  seoTitle: `${familyName} Family in the Big Scrub Rainforest (${matched.length} Native NSW Species)`,
+  description: `Explore ${matched.length} verified native ${familyName} species documented across North-East NSW's Big Scrub Rainforest with CC-licensed photographs, ecology notes, and reserve checklists.`,
+  intro: `Browse all ${matched.length} peer-verified native species in the ${familyName} family recorded across the Big Scrub Lowland Subtropical Rainforest of Northern NSW.`,
+  heroImage: primaryKingdom === 'animalia' ? '/hero-sightings.webp' : '/hero-species.webp',
+  heroAlt: `Big Scrub subtropical rainforest habitat supporting ${familyName} species`,
+  bannerVariant: primaryKingdom === 'fungi' ? 'shop-mushrooms' : 'canopy',
+  filters: { family: familyName },
+};
+---
+
+<SpeciesCollectionView hub={hub} />

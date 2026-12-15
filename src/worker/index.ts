@@ -766,13 +766,45 @@ app.get('/go/:target', async (c) => {
 });
 
 // ═══════════════════════════════════════════════════════════════════════
-// 8. DYNAMIC XML SITEMAPS (/sitemap.xml, /sitemap-pages.xml, /sitemap-species.xml)
+// 8. DYNAMIC XML SITEMAPS (/sitemap.xml, /sitemap-pages.xml, /sitemap-collections.xml, /sitemap-species.xml)
 // ═══════════════════════════════════════════════════════════════════════
+const SITEMAP_COLLECTION_SLUGS = [
+  'plants',
+  'animals',
+  'fungi',
+  'trees',
+  'shrubs',
+  'vines',
+  'ferns',
+  'orchids',
+  'palms',
+  'groundcovers',
+  'birds',
+  'mammals',
+  'reptiles',
+  'frogs',
+  'invertebrates',
+  'threatened',
+  'bush-food',
+  'koala-trees',
+];
+
+const SITEMAP_STRATA = ['emergent', 'canopy', 'midstorey', 'understorey', 'groundcover', 'vine', 'epiphyte'];
+
+function slugifyFamily(fam: string): string {
+  return fam
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 app.get('/sitemap.xml', async (c) => {
   const origin = c.env.SITE_URL;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap><loc>${origin}/sitemap-pages.xml</loc></sitemap>
+  <sitemap><loc>${origin}/sitemap-collections.xml</loc></sitemap>
   <sitemap><loc>${origin}/sitemap-species.xml</loc></sitemap>
 </sitemapindex>`;
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
@@ -794,6 +826,7 @@ app.get('/sitemap-pages.xml', async (c) => {
       '/species',
       '/sightings',
       '/about',
+      '/contact',
     ];
     const [rems, trs] = await Promise.all([
       c.env.DB.prepare('SELECT slug FROM remnants').all<{ slug: string }>(),
@@ -803,6 +836,30 @@ app.get('/sitemap-pages.xml', async (c) => {
       ...staticPaths.map((p) => `${origin}${p}`),
       ...(rems.results || []).map((r) => `${origin}/visit/${r.slug}`),
       ...(trs.results || []).map((t) => `${origin}/trails/${t.slug}`),
+    ];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${u}</loc><changefreq>weekly</changefreq></url>`).join('\n')}
+</urlset>`;
+    return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+  });
+});
+
+app.get('/sitemap-collections.xml', async (c) => {
+  return withEdgeCache(c.req.raw, 86400, async () => {
+    const origin = c.env.SITE_URL;
+    const [rems, fams] = await Promise.all([
+      c.env.DB.prepare('SELECT slug FROM remnants ORDER BY slug ASC').all<{ slug: string }>(),
+      c.env.DB.prepare("SELECT family FROM species WHERE family IS NOT NULL AND family != '' AND family != 'Unknown' GROUP BY family HAVING COUNT(*) >= 2 ORDER BY family ASC").all<{ family: string }>(),
+    ]);
+    const familySlugs = Array.from(new Set((fams.results || []).map((f) => slugifyFamily(f.family)).filter(Boolean)));
+    const letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
+    const urls = [
+      ...SITEMAP_COLLECTION_SLUGS.map((s) => `${origin}/species/${s}`),
+      ...SITEMAP_STRATA.map((st) => `${origin}/species/stratum/${st}`),
+      ...(rems.results || []).map((r) => `${origin}/species/reserve/${r.slug}`),
+      ...familySlugs.map((fs) => `${origin}/species/family/${fs}`),
+      ...letters.map((l) => `${origin}/species/a-z/${l}`),
     ];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -882,10 +939,197 @@ app.post('/api/admin/trails/:slug/alert', async (c) => {
 });
 
 // ═══════════════════════════════════════════════════════════════════════
-// 10. FALLBACK TO STATIC ASSETS (WITH ON-DEMAND D1 CHECK FOR NEW SPECIES)
+// 10. FALLBACK TO STATIC ASSETS WITH CANONICAL 301s & DYNAMIC FILTER SEO
 // ═══════════════════════════════════════════════════════════════════════
+const KINGDOM_CANON_PATH: Record<string, string> = {
+  plantae: '/species/plants',
+  animalia: '/species/animals',
+  fungi: '/species/fungi',
+};
+
+const GROUP_CANON_PATH: Record<string, string> = {
+  tree: '/species/trees',
+  shrub: '/species/shrubs',
+  vine: '/species/vines',
+  fern: '/species/ferns',
+  epiphyte_orchid: '/species/orchids',
+  palm: '/species/palms',
+  herb_groundcover: '/species/groundcovers',
+  bird: '/species/birds',
+  mammal: '/species/mammals',
+  reptile: '/species/reptiles',
+  frog: '/species/frogs',
+  invertebrate: '/species/invertebrates',
+  fungus: '/species/fungi',
+};
+
+const FILTER_KEYS_FOR_CANONICAL = [
+  'bushfood',
+  'family',
+  'group',
+  'kingdom',
+  'koala',
+  'letter',
+  'page',
+  'remnant',
+  'stratum',
+  'threatened',
+] as const;
+
+function humanizeSlug(s: string): string {
+  return s
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
 app.all('*', async (c) => {
-  return c.env.ASSETS.fetch(c.req.raw);
+  const reqUrl = new URL(c.req.url);
+  const origin = c.env.SITE_URL.replace(/\/+$/, '');
+
+  // 1. Canonicalize trailing slashes on /species/... (301)
+  if (reqUrl.pathname.length > 1 && reqUrl.pathname.endsWith('/')) {
+    const trimmed = reqUrl.pathname.replace(/\/+$/, '');
+    return c.redirect(`${origin}${trimmed}${reqUrl.search}`, 301);
+  }
+
+  // 2. Canonicalize legacy single-facet query URLs on /species (e.g. /species?kingdom=fungi -> 301 /species/fungi)
+  if (reqUrl.pathname === '/species' && reqUrl.searchParams.size > 0) {
+    const sp = reqUrl.searchParams;
+    const activeFacets = FILTER_KEYS_FOR_CANONICAL.filter((k) => {
+      const v = (sp.get(k) || '').trim();
+      return v.length > 0 && !(k === 'page' && v === '1');
+    });
+    const hasSearchOrSort = Boolean((sp.get('q') || '').trim() || (sp.get('sort') || '').trim());
+
+    if (activeFacets.length === 1 && !hasSearchOrSort) {
+      const only = activeFacets[0];
+      const val = (sp.get(only) || '').trim();
+      let dest: string | null = null;
+      if (only === 'kingdom' && KINGDOM_CANON_PATH[val.toLowerCase()]) dest = KINGDOM_CANON_PATH[val.toLowerCase()];
+      else if (only === 'group' && GROUP_CANON_PATH[val.toLowerCase()]) dest = GROUP_CANON_PATH[val.toLowerCase()];
+      else if (only === 'remnant') dest = `/species/reserve/${encodeURIComponent(val.toLowerCase())}`;
+      else if (only === 'family') dest = `/species/family/${slugifyFamily(val)}`;
+      else if (only === 'stratum' && SITEMAP_STRATA.includes(val.toLowerCase())) dest = `/species/stratum/${val.toLowerCase()}`;
+      else if (only === 'letter' && /^[a-zA-Z]$/.test(val)) dest = `/species/a-z/${val.toLowerCase()}`;
+      else if (only === 'bushfood' && val === '1') dest = '/species/bush-food';
+      else if (only === 'koala' && val === '1') dest = '/species/koala-trees';
+      else if (only === 'threatened' && val === '1') dest = '/species/threatened';
+
+      if (dest) {
+        return c.redirect(`${origin}${dest}`, 301);
+      }
+    }
+  }
+
+  let assetRes = await c.env.ASSETS.fetch(c.req.raw);
+
+  // Dynamic fallback for 1-species family URLs (/species/family/<slug>) so every family link works cleanly with canonical SEO
+  let dynamicFamilySlug: string | null = null;
+  if (assetRes.status === 404 && reqUrl.pathname.startsWith('/species/family/')) {
+    const famSlug = reqUrl.pathname.slice('/species/family/'.length).replace(/[^a-z0-9-]/gi, '').toLowerCase();
+    if (famSlug) {
+      dynamicFamilySlug = famSlug;
+      assetRes = await c.env.ASSETS.fetch(new Request(new URL('/species', reqUrl.origin).toString(), c.req.raw));
+    }
+  }
+
+  // 3. Dynamic Edge SEO Metadata & Canonical Rewriter for combined /species filter URLs or dynamic family fallback
+  const ct = assetRes.headers.get('Content-Type') || '';
+  if (
+    assetRes.status === 200 &&
+    ct.includes('text/html') &&
+    (reqUrl.pathname === '/species' || reqUrl.pathname.startsWith('/species/')) &&
+    (reqUrl.searchParams.size > 0 || dynamicFamilySlug !== null)
+  ) {
+    const sp = reqUrl.searchParams;
+    const normalized = new URLSearchParams();
+    for (const key of FILTER_KEYS_FOR_CANONICAL) {
+      const raw = (sp.get(key) || (key === 'remnant' ? sp.get('reserve') || '' : '')).trim();
+      if (!raw) continue;
+      if (key === 'page' && raw === '1') continue;
+      normalized.set(key, key === 'letter' ? raw.toUpperCase().slice(0, 1) : raw);
+    }
+
+    const qs = normalized.toString();
+    const canonicalUrl = `${origin}${reqUrl.pathname}${qs ? `?${qs}` : ''}`;
+    const hasFreeTextSearch = Boolean((sp.get('q') || '').trim());
+
+    // Build descriptive dynamic title/description when structured filter query params are present
+    const descriptors: string[] = [];
+    if (dynamicFamilySlug) descriptors.push(`${humanizeSlug(dynamicFamilySlug)} Family`);
+    if (normalized.get('family')) descriptors.push(`${normalized.get('family')} Family`);
+    if (normalized.get('stratum')) descriptors.push(`${humanizeSlug(normalized.get('stratum')!)} Stratum`);
+    if (normalized.get('remnant')) descriptors.push(`at ${humanizeSlug(normalized.get('remnant')!)}`);
+    if (normalized.get('bushfood') === '1') descriptors.push('Bush Food');
+    if (normalized.get('koala') === '1') descriptors.push('Koala Food Trees');
+    if (normalized.get('threatened') === '1') descriptors.push('Threatened (NSW/EPBC)');
+    if (normalized.get('letter')) descriptors.push(`Starting with ${normalized.get('letter')}`);
+    if (normalized.get('page')) descriptors.push(`Page ${normalized.get('page')}`);
+
+    const baseLabel =
+      reqUrl.pathname === '/species'
+        ? 'Big Scrub Native Species'
+        : `Big Scrub ${humanizeSlug(reqUrl.pathname.replace(/^\/species\/(reserve|family|stratum|a-z)\//, '').replace(/^\/species\//, ''))}`;
+
+    const dynTitle =
+      descriptors.length > 0
+        ? `${baseLabel} · ${descriptors.join(' · ')} · Big Scrub Rainforest NSW`
+        : null;
+    const dynDesc =
+      descriptors.length > 0
+        ? `Browse peer-verified ${baseLabel.toLowerCase()} filtered by ${descriptors.join(', ')} in North-East NSW's Big Scrub Rainforest.`
+        : null;
+
+    let rewriter = new HTMLRewriter()
+      .on('link[rel="canonical"]', {
+        element(el) {
+          el.setAttribute('href', canonicalUrl);
+        },
+      })
+      .on('meta[property="og:url"]', {
+        element(el) {
+          el.setAttribute('content', canonicalUrl);
+        },
+      });
+
+    if (dynTitle) {
+      rewriter = rewriter
+        .on('title', {
+          element(el) {
+            el.setInnerContent(dynTitle);
+          },
+        })
+        .on('meta[property="og:title"]', {
+          element(el) {
+            el.setAttribute('content', dynTitle);
+          },
+        });
+    }
+    if (dynDesc) {
+      rewriter = rewriter
+        .on('meta[name="description"]', {
+          element(el) {
+            el.setAttribute('content', dynDesc);
+          },
+        })
+        .on('meta[property="og:description"]', {
+          element(el) {
+            el.setAttribute('content', dynDesc);
+          },
+        });
+    }
+    if (hasFreeTextSearch) {
+      rewriter = rewriter.on('head', {
+        element(el) {
+          el.append('<meta name="robots" content="noindex,follow" />', { html: true });
+        },
+      });
+    }
+
+    return rewriter.transform(assetRes);
+  }
+
+  return assetRes;
 });
 
 export default app;

@@ -31,9 +31,140 @@ export interface RemnantOption {
 
 interface Props {
   initialItems: CompactSpeciesCard[];
+  initialMatchedCount?: number;
   remnants: RemnantOption[];
   initialKingdom?: string;
   initialGroup?: string;
+  initialFamily?: string;
+  initialRemnant?: string;
+  initialStratum?: string;
+  initialLetter?: string;
+  initialThreatenedOnly?: boolean;
+  initialBushFoodOnly?: boolean;
+  initialKoalaOnly?: boolean;
+}
+
+let cachedFullIndex: CompactSpeciesCard[] | null = null;
+let fullIndexPromise: Promise<CompactSpeciesCard[] | null> | null = null;
+
+async function loadFullSpeciesIndex(): Promise<CompactSpeciesCard[] | null> {
+  if (cachedFullIndex) return cachedFullIndex;
+  if (!fullIndexPromise) {
+    fullIndexPromise = fetch('/data/species-index.json')
+      .then((r) => (r.ok ? (r.json() as Promise<CompactSpeciesCard[]>) : null))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) cachedFullIndex = data;
+        return cachedFullIndex;
+      })
+      .catch(() => null);
+  }
+  return fullIndexPromise;
+}
+
+const KINGDOM_TO_PATH: Record<string, string> = {
+  plantae: '/species/plants',
+  animalia: '/species/animals',
+  fungi: '/species/fungi',
+};
+
+const GROUP_TO_PATH: Record<string, string> = {
+  tree: '/species/trees',
+  shrub: '/species/shrubs',
+  vine: '/species/vines',
+  fern: '/species/ferns',
+  epiphyte_orchid: '/species/orchids',
+  palm: '/species/palms',
+  herb_groundcover: '/species/groundcovers',
+  bird: '/species/birds',
+  mammal: '/species/mammals',
+  reptile: '/species/reptiles',
+  frog: '/species/frogs',
+  invertebrate: '/species/invertebrates',
+  fungus: '/species/fungi',
+};
+
+function slugifyFamilyName(fam: string): string {
+  return fam
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function buildCanonicalFilterUrl(state: {
+  query: string;
+  kingdom: string;
+  group: string;
+  family: string;
+  remnant: string;
+  stratum: string;
+  letter: string;
+  sortBy: string;
+  threatenedOnly: boolean;
+  bushFoodOnly: boolean;
+  koalaOnly: boolean;
+  page: number;
+}): string {
+  let basePath = '/species';
+  const params = new URLSearchParams();
+
+  // Promote the strongest active facet into a clean canonical SEO path!
+  let usedGroup = false;
+  let usedKingdom = false;
+  let usedRemnant = false;
+  let usedFamily = false;
+  let usedStratum = false;
+  let usedLetter = false;
+  let usedThreatened = false;
+  let usedBushFood = false;
+  let usedKoala = false;
+
+  if (state.group && GROUP_TO_PATH[state.group]) {
+    basePath = GROUP_TO_PATH[state.group];
+    usedGroup = true;
+    usedKingdom = true;
+  } else if (state.kingdom && KINGDOM_TO_PATH[state.kingdom]) {
+    basePath = KINGDOM_TO_PATH[state.kingdom];
+    usedKingdom = true;
+  } else if (state.remnant) {
+    basePath = `/species/reserve/${encodeURIComponent(state.remnant)}`;
+    usedRemnant = true;
+  } else if (state.family) {
+    basePath = `/species/family/${slugifyFamilyName(state.family)}`;
+    usedFamily = true;
+  } else if (state.stratum) {
+    basePath = `/species/stratum/${encodeURIComponent(state.stratum)}`;
+    usedStratum = true;
+  } else if (state.threatenedOnly && !state.bushFoodOnly && !state.koalaOnly && !state.letter && !state.query) {
+    basePath = '/species/threatened';
+    usedThreatened = true;
+  } else if (state.bushFoodOnly) {
+    basePath = '/species/bush-food';
+    usedBushFood = true;
+  } else if (state.koalaOnly) {
+    basePath = '/species/koala-trees';
+    usedKoala = true;
+  } else if (state.letter) {
+    basePath = `/species/a-z/${state.letter.toLowerCase()}`;
+    usedLetter = true;
+  }
+
+  // Append remaining combined filters in deterministic alphabetical order
+  if (state.bushFoodOnly && !usedBushFood) params.set('bushfood', '1');
+  if (state.family && !usedFamily) params.set('family', state.family);
+  if (state.group && !usedGroup) params.set('group', state.group);
+  if (state.kingdom && !usedKingdom) params.set('kingdom', state.kingdom);
+  if (state.koalaOnly && !usedKoala) params.set('koala', '1');
+  if (state.letter && !usedLetter) params.set('letter', state.letter);
+  if (state.page > 1) params.set('page', String(state.page));
+  if (state.query.trim()) params.set('q', state.query.trim());
+  if (state.remnant && !usedRemnant) params.set('remnant', state.remnant);
+  if (state.sortBy && state.sortBy !== 'featured') params.set('sort', state.sortBy);
+  if (state.stratum && !usedStratum) params.set('stratum', state.stratum);
+  if (state.threatenedOnly && !usedThreatened) params.set('threatened', '1');
+
+  const qs = params.toString();
+  return qs ? `${basePath}?${qs}` : basePath;
 }
 
 const PAGE_SIZE = 36;
@@ -54,24 +185,59 @@ const STATUS_STYLES: Record<string, string> = {
   'Least Concern': 'bg-emerald-50 text-canopy-800 border-emerald-200',
 };
 
-export default function SpeciesDirectory({ initialItems, remnants, initialKingdom = '', initialGroup = '' }: Props) {
+export default function SpeciesDirectory({
+  initialItems,
+  initialMatchedCount,
+  remnants,
+  initialKingdom = '',
+  initialGroup = '',
+  initialFamily = '',
+  initialRemnant = '',
+  initialStratum = '',
+  initialLetter = '',
+  initialThreatenedOnly = false,
+  initialBushFoodOnly = false,
+  initialKoalaOnly = false,
+}: Props) {
+  const [allItems, setAllItems] = useState<CompactSpeciesCard[]>(cachedFullIndex || initialItems);
+  const [indexLoaded, setIndexLoaded] = useState<boolean>(Boolean(cachedFullIndex));
   const [query, setQuery] = useState('');
   const [kingdom, setKingdom] = useState(initialKingdom);
   const [group, setGroup] = useState(initialGroup);
-  const [family, setFamily] = useState('');
-  const [remnant, setRemnant] = useState('');
-  const [stratum, setStratum] = useState('');
-  const [letter, setLetter] = useState('');
+  const [family, setFamily] = useState(initialFamily);
+  const [remnant, setRemnant] = useState(initialRemnant);
+  const [stratum, setStratum] = useState(initialStratum);
+  const [letter, setLetter] = useState(initialLetter);
   const [sortBy, setSortBy] = useState<'featured' | 'az' | 'za' | 'scientific' | 'status'>('featured');
-  const [threatenedOnly, setThreatenedOnly] = useState(false);
-  const [bushFoodOnly, setBushFoodOnly] = useState(false);
-  const [koalaOnly, setKoalaOnly] = useState(false);
+  const [threatenedOnly, setThreatenedOnly] = useState(initialThreatenedOnly);
+  const [bushFoodOnly, setBushFoodOnly] = useState(initialBushFoodOnly);
+  const [koalaOnly, setKoalaOnly] = useState(initialKoalaOnly);
   const [page, setPage] = useState(1);
+  const [hydrated, setHydrated] = useState(false);
   const [liveItems, setLiveItems] = useState<CompactSpeciesCard[] | null>(null);
   const [liveTotal, setLiveTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Sync URL query params on mount (supports /species?remnant=..., ?family=..., ?group=..., ?threatened=1, ?letter=A)
+  // Hydrate full 954-species index once from edge-cached JSON so HTML stays tiny (~20KB/page)
+  useEffect(() => {
+    let active = true;
+    loadFullSpeciesIndex().then((full) => {
+      if (active && full) {
+        setAllItems(full);
+        setIndexLoaded(true);
+        if (typeof window !== 'undefined' && !initialFamily && window.location.pathname.startsWith('/species/family/')) {
+          const famSlug = window.location.pathname.slice('/species/family/'.length).replace(/\/+$/, '').toLowerCase();
+          const matchItem = full.find((it) => slugifyFamilyName(it.family) === famSlug);
+          if (matchItem) setFamily(matchItem.family);
+        }
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [initialFamily]);
+
+  // Sync URL query params on mount (supports combined URLs like /species/fungi?family=Polyporaceae&remnant=...)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const sp = new URLSearchParams(window.location.search);
@@ -79,18 +245,73 @@ export default function SpeciesDirectory({ initialItems, remnants, initialKingdo
     if (sp.get('kingdom')) setKingdom(sp.get('kingdom') || '');
     if (sp.get('group')) setGroup(sp.get('group') || '');
     if (sp.get('family')) setFamily(sp.get('family') || '');
-    if (sp.get('remnant')) setRemnant(sp.get('remnant') || '');
+    else if (!initialFamily && window.location.pathname.startsWith('/species/family/')) {
+      const famSlug = window.location.pathname.slice('/species/family/'.length).replace(/\/+$/, '').toLowerCase();
+      if (famSlug) {
+        const matchItem = (cachedFullIndex || initialItems).find((it) => slugifyFamilyName(it.family) === famSlug);
+        if (matchItem) setFamily(matchItem.family);
+      }
+    }
+    if (sp.get('remnant') || sp.get('reserve')) setRemnant(sp.get('remnant') || sp.get('reserve') || '');
     if (sp.get('stratum')) setStratum(sp.get('stratum') || '');
     if (sp.get('letter')) setLetter((sp.get('letter') || '').toUpperCase().slice(0, 1));
+    if (sp.get('sort') && ['featured', 'az', 'za', 'scientific', 'status'].includes(sp.get('sort') || '')) {
+      setSortBy(sp.get('sort') as any);
+    }
     if (sp.get('threatened') === '1') setThreatenedOnly(true);
     if (sp.get('bushfood') === '1') setBushFoodOnly(true);
     if (sp.get('koala') === '1') setKoalaOnly(true);
+    const p = parseInt(sp.get('page') || '1', 10);
+    if (p > 1) setPage(p);
+    setHydrated(true);
   }, []);
+
+  // Keep browser URL & document <link rel="canonical"> cleanly synced to every filter configuration!
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined') return;
+    const nextUrl = buildCanonicalFilterUrl({
+      query,
+      kingdom,
+      group,
+      family,
+      remnant,
+      stratum,
+      letter,
+      sortBy,
+      threatenedOnly,
+      bushFoodOnly,
+      koalaOnly,
+      page,
+    });
+    const current = window.location.pathname + window.location.search;
+    if (nextUrl !== current) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+    const canonEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (canonEl) {
+      // Strip free-text ?q= and non-default ?sort= from canonical URL per Google SEO best practice
+      const canonUrl = buildCanonicalFilterUrl({
+        query: '',
+        kingdom,
+        group,
+        family,
+        remnant,
+        stratum,
+        letter,
+        sortBy: 'featured',
+        threatenedOnly,
+        bushFoodOnly,
+        koalaOnly,
+        page,
+      });
+      canonEl.href = `https://bigscrub.com.au${canonUrl}`;
+    }
+  }, [hydrated, query, kingdom, group, family, remnant, stratum, letter, sortBy, threatenedOnly, bushFoodOnly, koalaOnly, page]);
 
   // Dynamically compute taxonomic Family options with counts (scoped to active kingdom/group/remnant)
   const familyOptions = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const item of initialItems) {
+    for (const item of allItems) {
       if (kingdom && item.kingdom !== kingdom) continue;
       if (group && item.taxon_group !== group) continue;
       if (remnant && !(item.remnant_slugs || []).includes(remnant)) continue;
@@ -100,12 +321,12 @@ export default function SpeciesDirectory({ initialItems, remnants, initialKingdo
     return Array.from(counts.entries())
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [initialItems, kingdom, group, remnant]);
+  }, [allItems, kingdom, group, remnant]);
 
   // Base filtered list (before A-Z letter filter, so we can highlight available letters)
   const filteredBeforeLetter = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return initialItems.filter((item) => {
+    return allItems.filter((item) => {
       if (kingdom && item.kingdom !== kingdom) return false;
       if (group && item.taxon_group !== group) return false;
       if (family && item.family !== family) return false;
@@ -120,7 +341,7 @@ export default function SpeciesDirectory({ initialItems, remnants, initialKingdo
       }
       return true;
     });
-  }, [initialItems, query, kingdom, group, family, remnant, stratum, threatenedOnly, bushFoodOnly, koalaOnly]);
+  }, [allItems, query, kingdom, group, family, remnant, stratum, threatenedOnly, bushFoodOnly, koalaOnly]);
 
   const availableLetters = useMemo(() => {
     const set = new Set<string>();
@@ -212,7 +433,12 @@ export default function SpeciesDirectory({ initialItems, remnants, initialKingdo
   }, [query, kingdom, group, family, remnant, stratum, letter, sortBy, threatenedOnly, bushFoodOnly, koalaOnly]);
 
   const activeList = liveItems !== null ? liveItems : filteredLocal;
-  const totalCount = liveTotal !== null ? liveTotal : filteredLocal.length;
+  const totalCount =
+    liveTotal !== null
+      ? liveTotal
+      : !indexLoaded && initialMatchedCount !== undefined
+        ? initialMatchedCount
+        : filteredLocal.length;
   const totalPages = Math.max(1, Math.ceil(activeList.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const startIdx = (safePage - 1) * PAGE_SIZE;
@@ -404,13 +630,14 @@ export default function SpeciesDirectory({ initialItems, remnants, initialKingdo
           </div>
         </div>
 
-        {/* A–Z Quick-Jump Bar */}
+        {/* A–Z Quick-Jump Bar (crawlable <a> links for Googlebot + instant client filtering) */}
         <div className="pt-3 border-t border-mist-100">
           <div className="flex items-center gap-1 flex-wrap">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-500 mr-1.5">A–Z:</span>
-            <button
-              type="button"
-              onClick={() => {
+            <a
+              href="/species"
+              onClick={(e) => {
+                e.preventDefault();
                 setLetter('');
                 setPage(1);
               }}
@@ -421,29 +648,37 @@ export default function SpeciesDirectory({ initialItems, remnants, initialKingdo
               }`}
             >
               All
-            </button>
+            </a>
             {ALPHABET.map((ch) => {
               const hasAny = availableLetters.has(ch);
               const active = letter === ch;
+              if (!hasAny) {
+                return (
+                  <span
+                    key={ch}
+                    className="w-7 h-7 inline-flex items-center justify-center rounded-md text-xs font-semibold text-ink-300 opacity-35"
+                  >
+                    {ch}
+                  </span>
+                );
+              }
               return (
-                <button
+                <a
                   key={ch}
-                  type="button"
-                  disabled={!hasAny}
-                  onClick={() => {
+                  href={`/species/a-z/${ch.toLowerCase()}`}
+                  onClick={(e) => {
+                    e.preventDefault();
                     setLetter(active ? '' : ch);
                     setPage(1);
                   }}
-                  className={`w-7 h-7 rounded-md text-xs font-semibold transition-colors ${
+                  className={`w-7 h-7 inline-flex items-center justify-center rounded-md text-xs font-semibold transition-colors ${
                     active
                       ? 'bg-canopy-800 text-white'
-                      : hasAny
-                        ? 'text-ink-700 hover:bg-mist-100'
-                        : 'text-ink-300 opacity-35 cursor-not-allowed'
+                      : 'text-ink-700 hover:bg-mist-100'
                   }`}
                 >
                   {ch}
-                </button>
+                </a>
               );
             })}
           </div>
