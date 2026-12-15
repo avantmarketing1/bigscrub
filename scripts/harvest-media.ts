@@ -83,34 +83,54 @@ async function fetchJsonWithRetry(url: string, retries = 3): Promise<any | null>
   return null;
 }
 
-async function findVerifiedPhoto(sp: SpeciesRecord): Promise<HarvestedMedia | null> {
+async function findVerifiedPhoto(
+  sp: SpeciesRecord,
+  photoHint?: { url: string; license_code: string; attribution: string; taxon_id: number }
+): Promise<HarvestedMedia | null> {
+  // 0. Fast-path: use verified open-licensed taxon photo already returned during batch enrichment!
+  if (photoHint?.url && OPEN_LICENSES.has((photoHint.license_code || '').toLowerCase())) {
+    const formatted = formatLicense(photoHint.license_code);
+    return {
+      url: photoHint.url,
+      photographer_name: cleanPhotographer(photoHint.attribution),
+      license_code: formatted.code,
+      license_url: formatted.url,
+      source_platform: 'iNaturalist',
+      source_url: `https://www.inaturalist.org/taxa/${photoHint.taxon_id}`,
+      inat_taxon_id: photoHint.taxon_id,
+    };
+  }
+
   const sci = encodeURIComponent(sp.scientific_name);
+  let inatTaxonId: number | undefined = sp.inat_taxon_id || photoHint?.taxon_id;
 
-  // 1. iNaturalist exact taxon lookup (best curated representative photo if open-licensed)
-  const taxonData = await fetchJsonWithRetry(
-    `https://api.inaturalist.org/v1/taxa?q=${sci}&rank=species&per_page=3`
-  );
-  const exactTaxon = taxonData?.results?.find(
-    (t: any) => (t.name || '').toLowerCase() === sp.scientific_name.toLowerCase()
-  );
-  const inatTaxonId: number | undefined = exactTaxon?.id;
+  // 1. iNaturalist exact taxon lookup (only needed if we don't already have taxon_id)
+  if (!inatTaxonId) {
+    const taxonData = await fetchJsonWithRetry(
+      `https://api.inaturalist.org/v1/taxa?q=${sci}&rank=species&per_page=3`
+    );
+    const exactTaxon = taxonData?.results?.find(
+      (t: any) => (t.name || '').toLowerCase() === sp.scientific_name.toLowerCase()
+    );
+    inatTaxonId = exactTaxon?.id;
 
-  if (exactTaxon?.default_photo?.url) {
-    const lic = (exactTaxon.default_photo.license_code || '').toLowerCase();
-    if (OPEN_LICENSES.has(lic)) {
-      const formatted = formatLicense(lic);
-      const largeUrl = String(exactTaxon.default_photo.medium_url || exactTaxon.default_photo.url)
-        .replace('/square.', '/large.')
-        .replace('/medium.', '/large.');
-      return {
-        url: largeUrl,
-        photographer_name: cleanPhotographer(exactTaxon.default_photo.attribution),
-        license_code: formatted.code,
-        license_url: formatted.url,
-        source_platform: 'iNaturalist',
-        source_url: `https://www.inaturalist.org/taxa/${exactTaxon.id}`,
-        inat_taxon_id: inatTaxonId,
-      };
+    if (exactTaxon?.default_photo?.url) {
+      const lic = (exactTaxon.default_photo.license_code || '').toLowerCase();
+      if (OPEN_LICENSES.has(lic)) {
+        const formatted = formatLicense(lic);
+        const largeUrl = String(exactTaxon.default_photo.medium_url || exactTaxon.default_photo.url)
+          .replace('/square.', '/large.')
+          .replace('/medium.', '/large.');
+        return {
+          url: largeUrl,
+          photographer_name: cleanPhotographer(exactTaxon.default_photo.attribution),
+          license_code: formatted.code,
+          license_url: formatted.url,
+          source_platform: 'iNaturalist',
+          source_url: `https://www.inaturalist.org/taxa/${exactTaxon.id}`,
+          inat_taxon_id: inatTaxonId,
+        };
+      }
     }
   }
 
@@ -273,6 +293,7 @@ async function main() {
     relationships: Array<[string, string, string, string]>;
     remnants: RemnantRecord[];
     trails: TrailRecord[];
+    open_photo_hints?: Record<string, { url: string; license_code: string; attribution: string; taxon_id: number }>;
   } = JSON.parse(fs.readFileSync(bundlePath, 'utf8'));
 
   const manifest: Record<string, HarvestedMedia | null> = fs.existsSync(MANIFEST_PATH)
@@ -283,33 +304,34 @@ async function main() {
     ? JSON.parse(fs.readFileSync(UPLOADED_PATH, 'utf8'))
     : {};
 
+  const photoHints = bundle.open_photo_hints || {};
   console.log(`🔎 Harvesting verified CC-BY/CC0 photos for ${bundle.species.length} Big Scrub species...`);
 
-  // Step 1: Fetch metadata from iNaturalist / Wikimedia with gentle concurrency (3 at a time)
+  // Step 1: Fetch metadata from iNaturalist / Wikimedia with gentle concurrency (4 at a time)
   const toFetch = bundle.species.filter((s) => !(s.slug in manifest));
   let fetchedCount = 0;
-  for (let i = 0; i < toFetch.length; i += 3) {
-    const batch = toFetch.slice(i, i + 3);
+  for (let i = 0; i < toFetch.length; i += 4) {
+    const batch = toFetch.slice(i, i + 4);
     await Promise.all(
       batch.map(async (sp) => {
-        const found = await findVerifiedPhoto(sp);
+        const found = await findVerifiedPhoto(sp, photoHints[sp.slug]);
         manifest[sp.slug] = found;
         fetchedCount++;
       })
     );
-    if (fetchedCount % 21 === 0 || i + 3 >= toFetch.length) {
+    if (fetchedCount % 28 === 0 || i + 4 >= toFetch.length) {
       fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2));
       console.log(`   Fetched metadata: ${fetchedCount}/${toFetch.length}`);
     }
-    await sleep(350);
+    await sleep(320);
   }
 
   // Step 2: Download & convert to WebP
   const uploadQueue: Array<{ key: string; filePath: string }> = [];
   let mediaAttached = 0;
 
-  for (let i = 0; i < bundle.species.length; i += 8) {
-    const batch = bundle.species.slice(i, i + 8);
+  for (let i = 0; i < bundle.species.length; i += 10) {
+    const batch = bundle.species.slice(i, i + 10);
     await Promise.all(
       batch.map(async (sp) => {
         const m = manifest[sp.slug];
@@ -343,13 +365,15 @@ async function main() {
     );
   }
 
-  console.log(`🖼️  Converted WebP verified photos for ${mediaAttached}/${bundle.species.length} species.`);
+  // Filter final published species to those with verified CC photos (plus all gold_regen curated species)
+  const publishedSpecies = bundle.species.filter((sp) => sp.media.length > 0 || sp.data_tier === 'gold_regen');
+  console.log(`🖼️  Converted WebP verified photos for ${mediaAttached}/${bundle.species.length} candidates → publishing ${publishedSpecies.length} species with verified photography.`);
 
-  // Step 3: Upload pending WebP files to Cloudflare R2 in parallel batches (concurrency 10)
+  // Step 3: Upload pending WebP files to Cloudflare R2 in parallel batches (concurrency 12)
   if (uploadQueue.length > 0 && !process.argv.includes('--skip-r2')) {
     console.log(`☁️  Uploading ${uploadQueue.length} optimized WebP images to Cloudflare R2 (bigscrub-media)...`);
     let done = 0;
-    const CONCURRENCY = 10;
+    const CONCURRENCY = 12;
     for (let i = 0; i < uploadQueue.length; i += CONCURRENCY) {
       const chunk = uploadQueue.slice(i, i + CONCURRENCY);
       await Promise.all(
@@ -359,18 +383,18 @@ async function main() {
           done++;
         })
       );
-      if (done % 40 === 0 || done === uploadQueue.length) {
+      if (done % 48 === 0 || done === uploadQueue.length) {
         fs.writeFileSync(UPLOADED_PATH, JSON.stringify(uploaded, null, 2));
         console.log(`   R2 uploads: ${done}/${uploadQueue.length}`);
       }
     }
   }
 
-  // Step 4: Attach bidirectional relationships & remnant links into snapshot
-  const bySlug = new Map(bundle.species.map((s) => [s.slug, s]));
-  for (const sp of bundle.species) {
+  // Step 4: Attach bidirectional relationships & full 13-remnant occurrence links into snapshot
+  const bySlug = new Map(publishedSpecies.map((s) => [s.slug, s]));
+  for (const sp of publishedSpecies) {
     sp.relationships = [];
-    sp.remnant_slugs = [];
+    sp.remnant_slugs = Array.from(new Set(sp.remnant_slugs || []));
   }
   for (const [srcSlug, tgtSlug, relType, notes] of bundle.relationships) {
     const src = bySlug.get(srcSlug);
@@ -412,18 +436,18 @@ async function main() {
       {
         generated_at: new Date().toISOString(),
         stats: {
-          total_species: bundle.species.length,
-          flora_count: bundle.species.filter((s) => s.kingdom === 'plantae').length,
-          fauna_count: bundle.species.filter((s) => s.kingdom === 'animalia').length,
-          fungi_count: bundle.species.filter((s) => s.kingdom === 'fungi').length,
-          threatened_count: bundle.species.filter((s) =>
+          total_species: publishedSpecies.length,
+          flora_count: publishedSpecies.filter((s) => s.kingdom === 'plantae').length,
+          fauna_count: publishedSpecies.filter((s) => s.kingdom === 'animalia').length,
+          fungi_count: publishedSpecies.filter((s) => s.kingdom === 'fungi').length,
+          threatened_count: publishedSpecies.filter((s) =>
             ['Vulnerable', 'Endangered', 'Critically Endangered'].includes(s.nsw_status)
           ).length,
-          verified_photos_count: mediaAttached,
+          verified_photos_count: publishedSpecies.filter((s) => s.media.length > 0).length,
           remnants_count: bundle.remnants.length,
           trails_count: bundle.trails.length,
         },
-        species: bundle.species,
+        species: publishedSpecies,
         remnants: bundle.remnants,
         trails: bundle.trails,
       },
@@ -433,35 +457,49 @@ async function main() {
   );
   console.log(`📦 Wrote Astro SSG snapshot to ${snapshotPath}`);
 
-  // Step 5: Generate D1 SQL seed migration (0002_seed_catalog.sql)
+  // Step 5: Generate safe, additive D1 migration (0004_expand_atlas.sql) that preserves existing species IDs & sightings!
   const sqlLines: string[] = [
-    '-- Auto-generated Big Scrub Rainforest Catalog Seed (Idempotent)',
+    '-- Auto-generated Big Scrub Comprehensive Core Atlas Expansion (Idempotent & Sightings-Safe)',
     'PRAGMA foreign_keys = ON;',
+    'CREATE INDEX IF NOT EXISTS idx_species_family ON species(family);',
     '',
   ];
 
-  for (const sp of bundle.species) {
+  for (const sp of publishedSpecies) {
     sqlLines.push(
-      `INSERT OR REPLACE INTO species (slug, scientific_name, common_name, alternate_names_json, kingdom, taxon_group, family, nsw_status, epbc_status, is_big_scrub_endemic, is_keystone, is_sensitive_location, summary, description_md, identification_tips, ecology_notes, cultural_or_bushfood_notes, seasonality_json, inat_taxon_id, data_tier, shop_bridge_slug, consulting_bridge_slug) VALUES (${sqlStr(sp.slug)}, ${sqlStr(sp.scientific_name)}, ${sqlStr(sp.common_name)}, ${sqlStr(JSON.stringify(sp.alternate_names))}, ${sqlStr(sp.kingdom)}, ${sqlStr(sp.taxon_group)}, ${sqlStr(sp.family)}, ${sqlStr(sp.nsw_status)}, ${sqlStr(sp.epbc_status)}, ${sp.is_big_scrub_endemic ? 1 : 0}, ${sp.is_keystone ? 1 : 0}, ${sp.is_sensitive_location ? 1 : 0}, ${sqlStr(sp.summary)}, ${sqlStr(sp.description_md)}, ${sqlStr(sp.identification_tips)}, ${sqlStr(sp.ecology_notes)}, ${sqlStr(sp.cultural_or_bushfood_notes)}, ${sqlStr(JSON.stringify(sp.seasonality))}, ${sp.inat_taxon_id ?? 'NULL'}, ${sqlStr(sp.data_tier)}, ${sqlStr(sp.shop_bridge_slug)}, ${sqlStr(sp.consulting_bridge_slug)});`
+      `INSERT OR IGNORE INTO species (slug, scientific_name, common_name, alternate_names_json, kingdom, taxon_group, family, nsw_status, epbc_status, is_big_scrub_endemic, is_keystone, is_sensitive_location, summary, description_md, identification_tips, ecology_notes, cultural_or_bushfood_notes, seasonality_json, inat_taxon_id, data_tier, shop_bridge_slug, consulting_bridge_slug) VALUES (${sqlStr(sp.slug)}, ${sqlStr(sp.scientific_name)}, ${sqlStr(sp.common_name)}, ${sqlStr(JSON.stringify(sp.alternate_names))}, ${sqlStr(sp.kingdom)}, ${sqlStr(sp.taxon_group)}, ${sqlStr(sp.family)}, ${sqlStr(sp.nsw_status)}, ${sqlStr(sp.epbc_status)}, ${sp.is_big_scrub_endemic ? 1 : 0}, ${sp.is_keystone ? 1 : 0}, ${sp.is_sensitive_location ? 1 : 0}, ${sqlStr(sp.summary)}, ${sqlStr(sp.description_md)}, ${sqlStr(sp.identification_tips)}, ${sqlStr(sp.ecology_notes)}, ${sqlStr(sp.cultural_or_bushfood_notes)}, ${sqlStr(JSON.stringify(sp.seasonality))}, ${sp.inat_taxon_id ?? 'NULL'}, ${sqlStr(sp.data_tier)}, ${sqlStr(sp.shop_bridge_slug)}, ${sqlStr(sp.consulting_bridge_slug)});`
     );
+
+    // Update conservation status / inat_taxon_id on existing rows without changing species.id
+    if (['Vulnerable', 'Endangered', 'Critically Endangered'].includes(sp.nsw_status)) {
+      sqlLines.push(
+        `UPDATE species SET nsw_status = ${sqlStr(sp.nsw_status)}, epbc_status = ${sqlStr(sp.epbc_status)}, is_sensitive_location = ${sp.is_sensitive_location ? 1 : 0}, inat_taxon_id = COALESCE(inat_taxon_id, ${sp.inat_taxon_id ?? 'NULL'}) WHERE slug = ${sqlStr(sp.slug)};`
+      );
+    }
 
     if (sp.flora) {
       const f = sp.flora;
       sqlLines.push(
-        `INSERT OR REPLACE INTO species_flora_traits (species_id, stratum, succession_stage, landforms_json, soils_json, aspects_json, elev_min_m, elev_max_m, waterlogging, frost_tolerance, wind_tolerance, height_m, width_m, spacing_min_m, spacing_max_m, growth_rate, myrtle_rust_risk, is_koala_food_tree, is_bush_food, propagation_notes, canopy_regen_slug) VALUES ((SELECT id FROM species WHERE slug = ${sqlStr(sp.slug)}), ${sqlStr(f.stratum)}, ${sqlStr(f.succession_stage)}, ${sqlStr(JSON.stringify(f.landforms))}, ${sqlStr(JSON.stringify(f.soils))}, ${sqlStr(JSON.stringify(f.aspects))}, ${f.elev_min_m}, ${f.elev_max_m}, ${sqlStr(f.waterlogging)}, ${sqlStr(f.frost_tolerance)}, ${sqlStr(f.wind_tolerance)}, ${f.height_m}, ${f.width_m}, ${f.spacing_min_m}, ${f.spacing_max_m}, ${sqlStr(f.growth_rate)}, ${sqlStr(f.myrtle_rust_risk)}, ${f.is_koala_food_tree ? 1 : 0}, ${f.is_bush_food ? 1 : 0}, ${sqlStr(f.propagation_notes)}, ${sqlStr(f.canopy_regen_slug)});`
+        `INSERT OR IGNORE INTO species_flora_traits (species_id, stratum, succession_stage, landforms_json, soils_json, aspects_json, elev_min_m, elev_max_m, waterlogging, frost_tolerance, wind_tolerance, height_m, width_m, spacing_min_m, spacing_max_m, growth_rate, myrtle_rust_risk, is_koala_food_tree, is_bush_food, propagation_notes, canopy_regen_slug) VALUES ((SELECT id FROM species WHERE slug = ${sqlStr(sp.slug)}), ${sqlStr(f.stratum)}, ${sqlStr(f.succession_stage)}, ${sqlStr(JSON.stringify(f.landforms))}, ${sqlStr(JSON.stringify(f.soils))}, ${sqlStr(JSON.stringify(f.aspects))}, ${f.elev_min_m}, ${f.elev_max_m}, ${sqlStr(f.waterlogging)}, ${sqlStr(f.frost_tolerance)}, ${sqlStr(f.wind_tolerance)}, ${f.height_m}, ${f.width_m}, ${f.spacing_min_m}, ${f.spacing_max_m}, ${sqlStr(f.growth_rate)}, ${sqlStr(f.myrtle_rust_risk)}, ${f.is_koala_food_tree ? 1 : 0}, ${f.is_bush_food ? 1 : 0}, ${sqlStr(f.propagation_notes)}, ${sqlStr(f.canopy_regen_slug)});`
       );
     }
 
     if (sp.fauna) {
       const fa = sp.fauna;
       sqlLines.push(
-        `INSERT OR REPLACE INTO species_fauna_traits (species_id, activity_pattern, diet_guild, habitat_stratum, call_description, audio_url, landowner_habitat_advice) VALUES ((SELECT id FROM species WHERE slug = ${sqlStr(sp.slug)}), ${sqlStr(fa.activity_pattern)}, ${sqlStr(fa.diet_guild)}, ${sqlStr(fa.habitat_stratum)}, ${sqlStr(fa.call_description)}, ${sqlStr(fa.audio_url)}, ${sqlStr(fa.landowner_habitat_advice)});`
+        `INSERT OR IGNORE INTO species_fauna_traits (species_id, activity_pattern, diet_guild, habitat_stratum, call_description, audio_url, landowner_habitat_advice) VALUES ((SELECT id FROM species WHERE slug = ${sqlStr(sp.slug)}), ${sqlStr(fa.activity_pattern)}, ${sqlStr(fa.diet_guild)}, ${sqlStr(fa.habitat_stratum)}, ${sqlStr(fa.call_description)}, ${sqlStr(fa.audio_url)}, ${sqlStr(fa.landowner_habitat_advice)});`
       );
     }
 
     for (const m of sp.media) {
       sqlLines.push(
-        `INSERT INTO species_media (species_id, r2_key_thumb, r2_key_large, media_role, alt_text, photographer_name, license_code, license_url, source_platform, source_url, source_observation_id, qa_status, sort_order, width_px, height_px) VALUES ((SELECT id FROM species WHERE slug = ${sqlStr(sp.slug)}), ${sqlStr(m.r2_key_thumb)}, ${sqlStr(m.r2_key_large)}, ${sqlStr(m.media_role)}, ${sqlStr(m.alt_text)}, ${sqlStr(m.photographer_name)}, ${sqlStr(m.license_code)}, ${sqlStr(m.license_url)}, ${sqlStr(m.source_platform)}, ${sqlStr(m.source_url)}, ${sqlStr(m.source_observation_id)}, ${sqlStr(m.qa_status)}, ${m.sort_order}, ${m.width_px ?? 'NULL'}, ${m.height_px ?? 'NULL'});`
+        `INSERT INTO species_media (species_id, r2_key_thumb, r2_key_large, media_role, alt_text, photographer_name, license_code, license_url, source_platform, source_url, source_observation_id, qa_status, sort_order, width_px, height_px) SELECT s.id, ${sqlStr(m.r2_key_thumb)}, ${sqlStr(m.r2_key_large)}, ${sqlStr(m.media_role)}, ${sqlStr(m.alt_text)}, ${sqlStr(m.photographer_name)}, ${sqlStr(m.license_code)}, ${sqlStr(m.license_url)}, ${sqlStr(m.source_platform)}, ${sqlStr(m.source_url)}, ${sqlStr(m.source_observation_id)}, ${sqlStr(m.qa_status)}, ${m.sort_order}, ${m.width_px ?? 'NULL'}, ${m.height_px ?? 'NULL'} FROM species s WHERE s.slug = ${sqlStr(sp.slug)} AND NOT EXISTS (SELECT 1 FROM species_media sm WHERE sm.species_id = s.id AND sm.r2_key_thumb = ${sqlStr(m.r2_key_thumb)});`
+      );
+    }
+
+    for (const remSlug of sp.remnant_slugs || []) {
+      sqlLines.push(
+        `INSERT OR IGNORE INTO remnant_species (remnant_id, species_id, abundance) SELECT r.id, s.id, 'recorded' FROM remnants r, species s WHERE r.slug = ${sqlStr(remSlug)} AND s.slug = ${sqlStr(sp.slug)};`
       );
     }
   }
@@ -472,35 +510,9 @@ async function main() {
     );
   }
 
-  for (const rem of bundle.remnants) {
-    sqlLines.push(
-      `INSERT OR REPLACE INTO remnants (slug, name, suburb, lga, area_ha, public_access, lat, lng, managing_agency, summary, visitor_guide_md, facilities_json, best_seasons, hero_r2_key) VALUES (${sqlStr(rem.slug)}, ${sqlStr(rem.name)}, ${sqlStr(rem.suburb)}, ${sqlStr(rem.lga)}, ${rem.area_ha}, ${sqlStr(rem.public_access)}, ${rem.lat}, ${rem.lng}, ${sqlStr(rem.managing_agency)}, ${sqlStr(rem.summary)}, ${sqlStr(rem.visitor_guide_md)}, ${sqlStr(JSON.stringify(rem.facilities))}, ${sqlStr(rem.best_seasons)}, ${sqlStr(rem.hero_r2_key)});`
-    );
-    for (const spSlug of rem.featured_species_slugs) {
-      if (!bySlug.has(spSlug)) continue;
-      sqlLines.push(
-        `INSERT OR IGNORE INTO remnant_species (remnant_id, species_id, abundance) VALUES ((SELECT id FROM remnants WHERE slug = ${sqlStr(rem.slug)}), (SELECT id FROM species WHERE slug = ${sqlStr(spSlug)}), 'common');`
-      );
-    }
-  }
-
-  for (const tr of bundle.trails) {
-    sqlLines.push(
-      `INSERT OR REPLACE INTO trails (remnant_id, slug, name, distance_km, duration_min, elevation_gain_m, grade, loop_type, accessible, dogs_allowed, trailhead_lat, trailhead_lng, geojson_path, gpx_path, description_md, highlights_json, current_alert_level, current_alert_text) VALUES ((SELECT id FROM remnants WHERE slug = ${sqlStr(tr.remnant_slug)}), ${sqlStr(tr.slug)}, ${sqlStr(tr.name)}, ${tr.distance_km}, ${tr.duration_min}, ${tr.elevation_gain_m}, ${sqlStr(tr.grade)}, ${sqlStr(tr.loop_type)}, ${tr.accessible ? 1 : 0}, ${tr.dogs_allowed ? 1 : 0}, ${tr.trailhead_lat}, ${tr.trailhead_lng}, ${sqlStr(tr.geojson_path)}, ${sqlStr(tr.gpx_path)}, ${sqlStr(tr.description_md)}, ${sqlStr(JSON.stringify(tr.highlights))}, ${sqlStr(tr.current_alert_level)}, ${sqlStr(tr.current_alert_text)});`
-    );
-  }
-
-  // Seed 4 authentic starter community sightings so /sightings feels alive immediately
-  sqlLines.push(
-    `INSERT INTO sightings (species_id, remnant_id, suburb_or_area, observer_name, observed_on, notes, status) VALUES ((SELECT id FROM species WHERE slug = 'ptilinopus-magnificus'), (SELECT id FROM remnants WHERE slug = 'victoria-park-nature-reserve'), 'Alstonville', 'Luke · Field to Forest', '2026-11-28', 'Pair feeding high in fruiting Strangler Fig directly above the main boardwalk loop.', 'approved');`,
-    `INSERT INTO sightings (species_id, remnant_id, suburb_or_area, observer_name, observed_on, notes, status) VALUES ((SELECT id FROM species WHERE slug = 'bellatorias-major'), (SELECT id FROM remnants WHERE slug = 'booyong-flora-reserve'), 'Booyong', 'Northern Rivers Bushcare', '2026-12-03', 'Adult Land Mullet basking beside a mossy fallen booyong trunk near the western track bend.', 'approved');`,
-    `INSERT INTO sightings (species_id, remnant_id, suburb_or_area, observer_name, observed_on, notes, status) VALUES ((SELECT id FROM species WHERE slug = 'ornithorhynchus-anatinus'), (SELECT id FROM remnants WHERE slug = 'rocky-creek-dam'), 'Dunoon', 'Early Morning Walker', '2026-12-08', 'Single Platypus diving repeatedly along the quiet inlet edge near the Platypus Walk platform at 6:20 AM.', 'approved');`,
-    `INSERT INTO sightings (species_id, remnant_id, suburb_or_area, observer_name, observed_on, notes, status) VALUES ((SELECT id FROM species WHERE slug = 'ornithoptera-richmondia'), (SELECT id FROM remnants WHERE slug = 'minyon-falls-nightcap'), 'Whian Whian', 'Big Scrub Citizen Scientist', '2026-12-10', 'Bright emerald male Richmond Birdwing gliding along the creek canopy edge.', 'approved');`
-  );
-
-  const migPath = path.join(ROOT, 'migrations', '0002_seed_catalog.sql');
+  const migPath = path.join(ROOT, 'migrations', '0004_expand_atlas.sql');
   fs.writeFileSync(migPath, sqlLines.join('\n') + '\n');
-  console.log(`🗄️  Generated D1 seed migration: ${migPath} (${sqlLines.length} statements)`);
+  console.log(`🗄️  Generated additive D1 expansion migration: ${migPath} (${sqlLines.length} statements)`);
 }
 
 main().catch((err) => {

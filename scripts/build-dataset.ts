@@ -216,6 +216,324 @@ for (const ff of FAUNA_AND_FUNGI) {
   });
 }
 
+// 3b. Merge Enriched 13-Remnant Native Big Scrub Atlas (scripts/.cache/atlas-enriched.json)
+const atlasPath = path.join(CACHE_DIR, 'atlas-enriched.json');
+const FERN_FAMILIES = new Set([
+  'Aspleniaceae', 'Blechnaceae', 'Cyatheaceae', 'Davalliaceae', 'Dennstaedtiaceae', 'Dicksoniaceae',
+  'Dryopteridaceae', 'Gleicheniaceae', 'Hymenophyllaceae', 'Lygodiaceae', 'Nephrolepidaceae',
+  'Osmundaceae', 'Polypodiaceae', 'Pteridaceae', 'Thelypteridaceae', 'Psilotaceae', 'Athyriaceae',
+  'Tectariaceae', 'Lindsaeaceae', 'Marattiaceae', 'Ophioglossaceae', 'Schizaeaceae', 'Selaginellaceae', 'Lycopodiaceae',
+]);
+const VINE_FAMILIES = new Set([
+  'Vitaceae', 'Passifloraceae', 'Smilacaceae', 'Menispermaceae', 'Aristolochiaceae', 'Ripogonaceae',
+  'Luzuriagaceae', 'Convolvulaceae', 'Cucurbitaceae', 'Flagellariaceae', 'Dioscoreaceae', 'Dilleniaceae',
+]);
+const HERB_FAMILIES = new Set([
+  'Poaceae', 'Cyperaceae', 'Juncaceae', 'Zingiberaceae', 'Commelinaceae', 'Araceae', 'Liliaceae',
+  'Asphodelaceae', 'Asteraceae', 'Violaceae', 'Oxalidaceae', 'Acanthaceae', 'Plantaginaceae',
+  'Apiaceae', 'Caryophyllaceae', 'Ranunculaceae', 'Goodeniaceae', 'Campanulaceae', 'Haloragaceae',
+  'Polygonaceae', 'Brassicaceae', 'Iridaceae', 'Amaryllidaceae', 'Hypoxidaceae', 'Philydraceae',
+  'Pontederiaceae', 'Alismataceae', 'Hydrocharitaceae', 'Typhaceae', 'Droseraceae', 'Lentibulariaceae',
+  'Gesneriaceae', 'Urticaceae', 'Peperomiaceae', 'Piperaceae', 'Amaranthaceae', 'Onagraceae',
+]);
+const SHRUB_FAMILIES = new Set([
+  'Ericaceae', 'Thymelaeaceae', 'Solanaceae', 'Rubiaceae', 'Monimiaceae', 'Lamiaceae', 'Melastomataceae',
+  'Verbenaceae', 'Goodeniaceae', 'Scrophulariaceae', 'Phrymaceae', 'Phyllanthaceae', 'Acanthaceae',
+]);
+const HIGH_MYRTLE_RUST_GENERA = new Set([
+  'rhodamnia', 'rhodomyrtus', 'gossia', 'lenwebbia', 'archirhodomyrtus', 'decaspermum', 'austromyrtus',
+]);
+
+function slugifySci(sci: string): string {
+  return sci
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function titleCaseName(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+    .join(' ');
+}
+
+function classifyPlantGroup(t: any): { group: TaxonGroup; stratum: FloraStratum; heightM: number; spacing: [number, number] } {
+  const fam = String(t.family || '');
+  const cls = String(t.class_name || '');
+  const ord = String(t.order || '');
+  const text = `${t.common_name || ''} ${t.wikipedia_summary || ''}`.toLowerCase();
+  const genus = String(t.scientific_name || '').split(' ')[0].toLowerCase();
+
+  if (fam === 'Orchidaceae' || ['platycerium', 'dendrobium', 'sarcochilus', 'bulbophyllum', 'cymbidium', 'plectorrhiza'].includes(genus)) {
+    return { group: 'epiphyte_orchid', stratum: 'epiphyte', heightM: 0.6, spacing: [0.5, 1.5] };
+  }
+  if (fam === 'Arecaceae' || text.includes(' palm')) {
+    return { group: 'palm', stratum: 'midstorey', heightM: 12, spacing: [2, 4] };
+  }
+  if (FERN_FAMILIES.has(fam) || cls === 'Polypodiopsida' || cls === 'Lycopodiopsida' || ord.endsWith('ales') && text.includes('fern')) {
+    const isTreeFern = fam === 'Cyatheaceae' || fam === 'Dicksoniaceae' || text.includes('tree fern');
+    return { group: 'fern', stratum: isTreeFern ? 'understorey' : 'groundcover', heightM: isTreeFern ? 5 : 1.0, spacing: isTreeFern ? [1.5, 3] : [0.5, 1.2] };
+  }
+  if (
+    VINE_FAMILIES.has(fam) ||
+    ['pandorea', 'parsonsia', 'marsdenia', 'hoya', 'cissus', 'tetrastigma', 'cayratia', 'smilax', 'ripogonum', 'stephania', 'sarcopetalum', 'calamus', 'eustrephus', 'geitonoplesium', 'hibbertia', 'clematis', 'jasminum', 'tylophora', 'piper'].includes(genus) ||
+    /\b(vine|creeper|liana|climber|climbing|twiner)\b/.test(text)
+  ) {
+    return { group: 'vine', stratum: 'vine', heightM: 12, spacing: [2, 4] };
+  }
+  if (
+    HERB_FAMILIES.has(fam) ||
+    ['lomandra', 'dianella', 'alpinia', 'crinum', 'helmholtzia', 'pollia', 'commelina', 'viola', 'hydrocotyle', 'centella', 'pigea'].includes(genus) ||
+    /\b(herbaceous|perennial herb|annual herb|sedge|grass|rush|groundcover|lily|ginger|orchid)\b/.test(text)
+  ) {
+    return { group: 'herb_groundcover', stratum: 'groundcover', heightM: 0.8, spacing: [0.5, 1.2] };
+  }
+  if (
+    (SHRUB_FAMILIES.has(fam) && !/\b(large tree|tall tree|canopy tree|rainforest tree)\b/.test(text)) ||
+    (/\b(shrub|understorey bush|small shrub)\b/.test(text) && !/\b(tall tree|large tree|emergent|canopy tree)\b/.test(text))
+  ) {
+    return { group: 'shrub', stratum: 'understorey', heightM: 3.5, spacing: [1.5, 2.5] };
+  }
+  return { group: 'tree', stratum: 'canopy', heightM: 16, spacing: [2, 4] };
+}
+
+function classifyFaunaGroup(t: any): { kingdom: 'animalia' | 'fungi'; group: TaxonGroup; activity: 'diurnal' | 'nocturnal' | 'crepuscular' | 'cathemeral'; diet: string; stratum: string } {
+  const ic = String(t.iconic_taxon_name || '');
+  const ord = String(t.order || '');
+  const fam = String(t.family || '');
+  const text = `${t.common_name || ''} ${t.wikipedia_summary || ''}`.toLowerCase();
+
+  if (ic === 'Fungi') {
+    return { kingdom: 'fungi', group: 'fungus', activity: 'cathemeral', diet: 'Saprotrophic / Mycorrhizal Decomposer', stratum: 'Rainforest floor, leaf litter & decaying timber' };
+  }
+  if (ic === 'Aves') {
+    const nocturnal = ord === 'Strigiformes' || ord === 'Caprimulgiformes' || fam === 'Podargidae' || text.includes('owl') || text.includes('nightjar') || text.includes('frogmouth');
+    const diet = /dove|pigeon|figbird|bowerbird|catbird|fruit|berry/.test(text)
+      ? 'Frugivore & Seed Disperser'
+      : /honeyeater|lorikeet|nectar|blossom/.test(text)
+        ? 'Nectarivore & Pollinator'
+        : /owl|hawk|eagle|kite|falcon|goshawk|butcherbird|kookaburra/.test(text)
+          ? 'Carnivore / Predator'
+          : 'Insectivore / Omnivore';
+    return { kingdom: 'animalia', group: 'bird', activity: nocturnal ? 'nocturnal' : 'diurnal', diet, stratum: 'Rainforest canopy, midstorey & forest edges' };
+  }
+  if (ic === 'Mammalia') {
+    const nocturnal = !/wallaby|pademelon|platypus|echidna/.test(text) || /bat|glider|possum|bandicoot|quoll|antechinus|flying-fox|koala/.test(text);
+    const diet = /flying-fox|blossom-bat/.test(text)
+      ? 'Frugivore / Nectarivore'
+      : /wallaby|pademelon|koala|possum|glider/.test(text)
+        ? 'Herbivore / Folivore'
+        : /quoll|antechinus|dunnart|bat|myotis|chalinolobus/.test(text)
+          ? 'Insectivore / Carnivore'
+          : 'Omnivore';
+    return { kingdom: 'animalia', group: 'mammal', activity: nocturnal ? 'nocturnal' : 'crepuscular', diet, stratum: 'Subtropical rainforest canopy, hollows & understorey' };
+  }
+  if (ic === 'Reptilia') {
+    const nocturnal = /gecko|python|blind snake|bandy-bandy|small-eyed|cat snake|leaf-tailed/.test(text);
+    const diet = /snake|python|monitor|goanna/.test(text) ? 'Carnivore' : 'Insectivore / Omnivore';
+    return { kingdom: 'animalia', group: 'reptile', activity: nocturnal ? 'nocturnal' : 'diurnal', diet, stratum: 'Forest floor, fallen logs, creek banks & canopy' };
+  }
+  if (ic === 'Amphibia') {
+    return { kingdom: 'animalia', group: 'frog', activity: 'nocturnal', diet: 'Insectivore', stratum: 'Rainforest creeks, damp gullies & streamside foliage' };
+  }
+  const invDiet = ic === 'Arachnida' ? 'Insectivore / Predator' : ic === 'Mollusca' ? 'Detritivore / Fungivore' : /butterfly|bee|wasp|moth|beetle/.test(text) ? 'Pollinator / Herbivore' : 'Insectivore / Decomposer';
+  const invStratum = ic === 'Mollusca' ? 'Damp rainforest leaf litter & mossy bark' : 'Rainforest understorey, flowers & canopy edges';
+  return { kingdom: 'animalia', group: 'invertebrate', activity: 'diurnal', diet: invDiet, stratum: invStratum };
+}
+
+const remnantNameMap = new Map(REMNANTS.map((r) => [r.slug, r.name]));
+const openPhotoHints: Record<string, { url: string; license_code: string; attribution: string; taxon_id: number }> = {};
+
+if (fs.existsSync(atlasPath)) {
+  const atlas = JSON.parse(fs.readFileSync(atlasPath, 'utf8')) as {
+    remnant_occurrence_map: Record<string, string[]>;
+    taxa: any[];
+  };
+
+  // First attach exact remnant occurrence slugs to ALL existing 219 curated species!
+  for (const sp of byScientific.values()) {
+    const occ = atlas.remnant_occurrence_map?.[sp.scientific_name.toLowerCase()];
+    if (occ && occ.length > 0) {
+      sp.remnant_slugs = Array.from(new Set([...(sp.remnant_slugs || []), ...occ]));
+    }
+  }
+
+  let addedFromAtlas = 0;
+  for (const t of atlas.taxa || []) {
+    const sci = String(t.scientific_name || '').trim();
+    const key = sci.toLowerCase();
+    const existing = byScientific.get(key);
+
+    if (t.open_photo?.url) {
+      openPhotoHints[slugifySci(sci)] = {
+        url: t.open_photo.url,
+        license_code: t.open_photo.license_code,
+        attribution: t.open_photo.attribution,
+        taxon_id: Number(t.taxon_id),
+      };
+    }
+
+    if (existing) {
+      if (!existing.inat_taxon_id && t.taxon_id) existing.inat_taxon_id = Number(t.taxon_id);
+      if (Array.isArray(t.remnant_slugs) && t.remnant_slugs.length > 0) {
+        existing.remnant_slugs = Array.from(new Set([...(existing.remnant_slugs || []), ...t.remnant_slugs]));
+      }
+      // Upgrade status if curated entry was Least Concern but NSW BC Act lists it as Threatened
+      if (
+        existing.nsw_status === 'Least Concern' &&
+        ['Vulnerable', 'Endangered', 'Critically Endangered'].includes(t.nsw_status)
+      ) {
+        existing.nsw_status = t.nsw_status;
+        if (['Endangered', 'Critically Endangered'].includes(t.nsw_status)) {
+          existing.is_sensitive_location = true;
+        }
+      }
+      if (existing.epbc_status === 'Not Listed' && t.epbc_status && t.epbc_status !== 'Not Listed') {
+        existing.epbc_status = t.epbc_status;
+      }
+      continue;
+    }
+
+    const slug = slugifySci(sci);
+    if (!slug) continue;
+    const commonName = t.common_name ? titleCaseName(t.common_name) : sci;
+    const isThreatened = ['Vulnerable', 'Endangered', 'Critically Endangered'].includes(t.nsw_status) ||
+      ['Vulnerable', 'Endangered', 'Critically Endangered'].includes(t.epbc_status);
+    const effectiveNsw = t.nsw_status !== 'Least Concern' ? t.nsw_status : t.epbc_status !== 'Not Listed' ? t.epbc_status : 'Least Concern';
+    const isSensitive = effectiveNsw === 'Endangered' || effectiveNsw === 'Critically Endangered';
+    const remSlugs: string[] = Array.isArray(t.remnant_slugs) ? t.remnant_slugs : [];
+    const remNames = remSlugs.map((s) => remnantNameMap.get(s)).filter(Boolean).slice(0, 5);
+    const wherePhrase = isSensitive
+      ? 'protected Big Scrub remnants across the Northern Rivers (exact localities withheld per NSW BioNet geoprivacy).'
+      : remNames.length > 0
+        ? `${remNames.join(', ')}${remSlugs.length > remNames.length ? ` and ${remSlugs.length - remNames.length} other Big Scrub reserves` : ''}.`
+        : 'Big Scrub lowland subtropical rainforest remnants of North-East NSW.';
+
+    const wikiClean = String(t.wikipedia_summary || '').trim();
+    const isPlant = t.iconic_taxon_name === 'Plantae';
+
+    if (isPlant) {
+      const cls = classifyPlantGroup(t);
+      const genus = sci.split(' ')[0].toLowerCase();
+      const myrtleRisk: 'none' | 'low' | 'moderate' | 'high' | 'critical' =
+        t.family !== 'Myrtaceae'
+          ? 'none'
+          : HIGH_MYRTLE_RUST_GENERA.has(genus)
+            ? 'high'
+            : genus === 'syzygium' || genus === 'backhousia' || genus === 'acmena'
+              ? 'moderate'
+              : 'low';
+      const isBushFood = /\b(edible|bush food|bush tucker|plum|macadamia|finger lime|lilly pilly|tamarind|ginger|midyim|native raspberry|davidson)\b/i.test(
+        `${commonName} ${wikiClean}`
+      );
+      const isKoala = genus === 'eucalyptus' && /\b(koala|red gum|tallowwood|swamp mahogany|grey gum|flooded gum)\b/i.test(`${commonName} ${wikiClean}`);
+
+      const summary = wikiClean
+        ? wikiClean.slice(0, 320) + (wikiClean.length > 320 ? '…' : '')
+        : `${commonName} (${sci}) is a native Big Scrub ${cls.group.replace('_', ' ')} in the ${t.family} family documented across ${wherePhrase}`;
+
+      const rec: SpeciesRecord = {
+        slug,
+        scientific_name: sci,
+        common_name: commonName,
+        alternate_names: [],
+        kingdom: 'plantae',
+        taxon_group: cls.group,
+        family: t.family || 'Plantae',
+        nsw_status: effectiveNsw,
+        epbc_status: t.epbc_status || 'Not Listed',
+        is_big_scrub_endemic: isThreatened && ['Proteaceae', 'Myrtaceae', 'Lauraceae', 'Rutaceae', 'Cunoniaceae', 'Sapindaceae', 'Euphorbiaceae'].includes(t.family),
+        is_keystone: false,
+        is_sensitive_location: isSensitive,
+        summary,
+        description_md: `### Big Scrub Occurrence & Ecology\n${wikiClean || `${commonName} (*${sci}*) is a native Northern Rivers species in the **${t.family}** family recorded in Research-Grade biodiversity surveys across ${wherePhrase}`}\n\n### Where Recorded in the Big Scrub\nDocumented across ${wherePhrase}\n\n### Regeneration Notes\nSource local Northern Rivers provenance tubestock where available. Use Canopy by Field to Forest to match ${cls.stratum} native plants to your exact Lot/DP landform, soil, and Myrtle Rust profile.`,
+        identification_tips: `Native ${cls.group.replace('_', ' ')} in the ${t.family} family (${cls.stratum} stratum).${t.order ? ` Order: ${t.order}.` : ''}`,
+        ecology_notes: `Recorded in ${Math.max(1, t.total_obs || 1)} verified Research-Grade observations across ${wherePhrase}`,
+        seasonality: {},
+        inat_taxon_id: Number(t.taxon_id) || undefined,
+        data_tier: 'verified',
+        consulting_bridge_slug: isKoala ? 'kpom' : isThreatened ? 'vmp' : undefined,
+        flora: {
+          stratum: cls.stratum,
+          succession_stage: cls.group === 'herb_groundcover' || cls.group === 'shrub' ? 'pioneer' : 'secondary',
+          landforms: ['sheltered_gully', 'mid_slope', 'forest_edge'],
+          soils: ['krasnozem_basalt', 'chocolate_basalt', 'alluvial_loam'],
+          aspects: ['east', 'south', 'north'],
+          elev_min_m: 10,
+          elev_max_m: 750,
+          waterlogging: 'moderate',
+          frost_tolerance: 'light',
+          wind_tolerance: 'moderate',
+          height_m: cls.heightM,
+          width_m: Math.max(1, Math.round(cls.heightM * 0.45)),
+          spacing_min_m: cls.spacing[0],
+          spacing_max_m: cls.spacing[1],
+          growth_rate: 'moderate',
+          myrtle_rust_risk: myrtleRisk,
+          is_koala_food_tree: isKoala,
+          is_bush_food: isBushFood,
+          propagation_notes: 'Grow from locally collected Northern Rivers provenance seed or cuttings where permitted.',
+        },
+        media: [],
+        remnant_slugs: remSlugs,
+      };
+      byScientific.set(key, rec);
+      addedFromAtlas++;
+    } else {
+      const fcls = classifyFaunaGroup(t);
+      const summary = wikiClean
+        ? wikiClean.slice(0, 320) + (wikiClean.length > 320 ? '…' : '')
+        : `${commonName} (${sci}) is a native Big Scrub ${fcls.group} in the ${t.family} family recorded across ${wherePhrase}`;
+
+      const habitatAdvice =
+        fcls.kingdom === 'fungi'
+          ? 'Retain fallen hardwood logs, coarse woody debris, and undisturbed rainforest leaf litter so native saprotrophic and mycorrhizal fungi can fruit across wet seasons.'
+          : fcls.group === 'frog'
+            ? 'Protect creek banks from livestock, maintain dense native riparian sedges and canopy shade, and avoid chemical runoff near wet gullies.'
+            : fcls.group === 'bird'
+              ? 'Plant multi-strata native fruiting trees, palms, and flowering eucalypts at 1.5–2 m canopy closure spacing to create stepping-stone corridors between Big Scrub remnants.'
+              : 'Retain dead timber, hollow-bearing trees, dense native understorey shrubs, and weed-free rainforest buffers connecting creeks to neighbouring remnants.';
+
+      const rec: SpeciesRecord = {
+        slug,
+        scientific_name: sci,
+        common_name: commonName,
+        alternate_names: [],
+        kingdom: fcls.kingdom,
+        taxon_group: fcls.group,
+        family: t.family || (fcls.kingdom === 'fungi' ? 'Fungi' : 'Animalia'),
+        nsw_status: effectiveNsw,
+        epbc_status: t.epbc_status || 'Not Listed',
+        is_big_scrub_endemic: false,
+        is_keystone: false,
+        is_sensitive_location: isSensitive,
+        summary,
+        description_md: `### Role in the Big Scrub Ecosystem\n${wikiClean || `${commonName} (*${sci}*) is a native ${fcls.group} (${t.family} family) recorded across ${wherePhrase}`}\n\n### Where Recorded in the Big Scrub\nDocumented across ${wherePhrase}\n\n### How Landowners Can Support This Species\n${habitatAdvice}`,
+        identification_tips: `${t.family} family${t.order ? ` (${t.order})` : ''}. Activity: ${fcls.activity}. Guild: ${fcls.diet}.`,
+        ecology_notes: `Documented across ${wherePhrase} Diet/guild: ${fcls.diet}.`,
+        seasonality: {},
+        inat_taxon_id: Number(t.taxon_id) || undefined,
+        data_tier: 'verified',
+        shop_bridge_slug: fcls.kingdom === 'fungi' ? 'mushrooms' : undefined,
+        consulting_bridge_slug: isThreatened ? 'vmp' : undefined,
+        fauna: {
+          activity_pattern: fcls.activity,
+          diet_guild: fcls.diet,
+          habitat_stratum: fcls.stratum,
+          landowner_habitat_advice: habitatAdvice,
+        },
+        media: [],
+        remnant_slugs: remSlugs,
+      };
+      byScientific.set(key, rec);
+      addedFromAtlas++;
+    }
+  }
+  console.log(`📚 Merged ${addedFromAtlas} additional native Big Scrub species from 13-remnant atlas.`);
+}
+
 const speciesList = Array.from(byScientific.values()).sort((a, b) => {
   if (a.is_keystone !== b.is_keystone) return a.is_keystone ? -1 : 1;
   return a.common_name.localeCompare(b.common_name);
@@ -383,6 +701,7 @@ const bundle = {
   relationships: validRelationships,
   remnants: REMNANTS,
   trails: TRAILS,
+  open_photo_hints: openPhotoHints,
 };
 
 fs.writeFileSync(path.join(CACHE_DIR, 'canonical-dataset.json'), JSON.stringify(bundle, null, 2));

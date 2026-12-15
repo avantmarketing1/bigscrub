@@ -20,6 +20,9 @@ const trailsHere = catalog.trails.filter((t) => t.remnant_slug === remnant.slug)
 const speciesHere = remnant.featured_species_slugs
   .map((slug) => catalog.species.find((s) => s.slug === slug))
   .filter((s): s is NonNullable<typeof s> => Boolean(s));
+const totalRecordedHere = catalog.species.filter(
+  (s) => !s.is_sensitive_location && (s.remnant_slugs || []).includes(remnant.slug)
+).length;
 
 const placeSchema = {
   '@context': 'https://schema.org',
@@ -129,7 +132,24 @@ const placeSchema = {
 
     {speciesHere.length > 0 && (
       <section>
-        <h2 class="font-serif text-2xl font-bold text-canopy-900 mb-4">Signature Native Species to Spot Here</h2>
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-serif text-2xl font-bold text-canopy-900">Signature Native Species to Spot Here</h2>
+            {totalRecordedHere > 0 && (
+              <p class="text-xs text-ink-500 mt-1">
+                {totalRecordedHere} verified native species recorded in our Big Scrub Atlas for {remnant.name}
+              </p>
+            )}
+          </div>
+          {totalRecordedHere > 0 && (
+            <a
+              href={`/species?remnant=${remnant.slug}`}
+              class="px-4 py-2 rounded-xl bg-canopy-800 hover:bg-canopy-900 text-white text-xs font-bold transition-colors"
+            >
+              Browse All {totalRecordedHere} Species Recorded Here &rarr;
+            </a>
+          )}
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {speciesHere.map((sp) => {
             const thumb = speciesThumbUrl(sp);

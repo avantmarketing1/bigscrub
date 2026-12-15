@@ -101,6 +101,9 @@ app.get('/api/species', async (c) => {
     const q = (url.searchParams.get('q') || '').trim();
     const kingdom = (url.searchParams.get('kingdom') || '').trim();
     const group = (url.searchParams.get('group') || '').trim();
+    const family = (url.searchParams.get('family') || '').trim();
+    const letter = (url.searchParams.get('letter') || '').trim().toUpperCase().slice(0, 1);
+    const sort = (url.searchParams.get('sort') || 'featured').trim();
     const status = (url.searchParams.get('status') || '').trim();
     const stratum = (url.searchParams.get('stratum') || '').trim();
     const remnant = (url.searchParams.get('remnant') || '').trim();
@@ -130,6 +133,14 @@ app.get('/api/species', async (c) => {
       where.push('s.taxon_group = ?');
       params.push(group);
     }
+    if (family) {
+      where.push('s.family = ?');
+      params.push(family);
+    }
+    if (letter && /^[A-Z]$/.test(letter)) {
+      where.push('UPPER(SUBSTR(s.common_name, 1, 1)) = ?');
+      params.push(letter);
+    }
     if (status) {
       where.push('s.nsw_status = ?');
       params.push(status);
@@ -151,11 +162,23 @@ app.get('/api/species', async (c) => {
       where.push('fl.is_koala_food_tree = 1');
     }
     if (remnant) {
+      // Enforce NSW BioNet geoprivacy: exclude sensitive-location species from remnant-specific queries
       where.push(
-        'EXISTS (SELECT 1 FROM remnant_species rs INNER JOIN remnants r ON r.id = rs.remnant_id WHERE rs.species_id = s.id AND r.slug = ?)'
+        's.is_sensitive_location = 0 AND EXISTS (SELECT 1 FROM remnant_species rs INNER JOIN remnants r ON r.id = rs.remnant_id WHERE rs.species_id = s.id AND r.slug = ?)'
       );
       params.push(remnant);
     }
+
+    const orderBy =
+      sort === 'az'
+        ? 's.common_name ASC'
+        : sort === 'za'
+          ? 's.common_name DESC'
+          : sort === 'scientific'
+            ? 's.scientific_name ASC'
+            : sort === 'status'
+              ? `CASE s.nsw_status WHEN 'Critically Endangered' THEN 0 WHEN 'Endangered' THEN 1 WHEN 'Vulnerable' THEN 2 WHEN 'Near Threatened' THEN 3 ELSE 4 END ASC, s.common_name ASC`
+              : 's.is_keystone DESC, s.common_name ASC';
 
     const whereClause = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
     const baseJoins = `
@@ -181,7 +204,7 @@ app.get('/api/species', async (c) => {
         (SELECT license_code FROM species_media m WHERE m.species_id = s.id AND m.qa_status = 'approved' ORDER BY m.sort_order ASC LIMIT 1) AS license_code
       ${baseJoins}
       ${whereClause}
-      ORDER BY s.is_keystone DESC, s.common_name ASC
+      ORDER BY ${orderBy}
       LIMIT ? OFFSET ?`
     )
       .bind(...params, limit, offset)

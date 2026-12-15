@@ -1,0 +1,183 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ConversionBanner from '../../components/ConversionBanner.astro';
+import { getCatalog, speciesThumbUrl } from '../../lib/catalog';
+import { TAXON_GROUP_LABELS, type SpeciesRecord } from '../../data/types';
+
+const catalog = getCatalog();
+
+const threatened = catalog.species.filter((s) =>
+  ['Critically Endangered', 'Endangered', 'Vulnerable'].includes(s.nsw_status) ||
+  ['Critically Endangered', 'Endangered', 'Vulnerable'].includes(s.epbc_status)
+);
+
+const criticallyEndangered = threatened
+  .filter((s) => s.nsw_status === 'Critically Endangered' || s.epbc_status === 'Critically Endangered')
+  .sort((a, b) => a.common_name.localeCompare(b.common_name));
+
+const ceSlugs = new Set(criticallyEndangered.map((s) => s.slug));
+const endangered = threatened
+  .filter((s) => !ceSlugs.has(s.slug) && (s.nsw_status === 'Endangered' || s.epbc_status === 'Endangered'))
+  .sort((a, b) => a.common_name.localeCompare(b.common_name));
+
+const enSlugs = new Set([...ceSlugs, ...endangered.map((s) => s.slug)]);
+const vulnerable = threatened
+  .filter((s) => !enSlugs.has(s.slug))
+  .sort((a, b) => a.common_name.localeCompare(b.common_name));
+
+const sections: Array<{
+  id: string;
+  title: string;
+  badgeClass: string;
+  description: string;
+  items: SpeciesRecord[];
+}> = [
+  {
+    id: 'critically-endangered',
+    title: 'Critically Endangered',
+    badgeClass: 'bg-red-100 text-red-900 border-red-300',
+    description:
+      'Facing an extremely high risk of extinction in the wild under the NSW Biodiversity Conservation Act 2016 and/or Commonwealth EPBC Act. Exact site localities are withheld per NSW BioNet Sensitive Species Policy.',
+    items: criticallyEndangered,
+  },
+  {
+    id: 'endangered',
+    title: 'Endangered',
+    badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
+    description:
+      'Big Scrub lowland rainforest specialists whose populations have been reduced by over 99% of historic habitat clearing, Myrtle Rust, and fragmentation.',
+    items: endangered,
+  },
+  {
+    id: 'vulnerable',
+    title: 'Vulnerable',
+    badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+    description:
+      'Keystone frugivores, hollow-dependent owls, gliders, rainforest frogs, and rare native trees that rely on reconnecting the remaining 1% of Big Scrub habitat across private rural blocks.',
+    items: vulnerable,
+  },
+];
+---
+
+<BaseLayout
+  title={`Threatened Big Scrub Species (${threatened.length} NSW BC Act & EPBC Listed)`}
+  description={`Complete guide to the ${threatened.length} Critically Endangered, Endangered, and Vulnerable plants and animals of North-East NSW's Big Scrub Lowland Rainforest.`}
+  canonicalPath="/species/threatened"
+  ogImage="https://bigscrub.com.au/hero-importance.webp"
+>
+  <PageHero
+    image="/hero-importance.webp"
+    alt="Misty Big Scrub subtropical rainforest canopy protecting threatened Northern Rivers species"
+    paddingClass="py-16 sm:py-20"
+  >
+    <a href="/species" class="text-xs font-semibold text-fern-400 hover:underline">&larr; Back to Full Species Database ({catalog.stats.total_species})</a>
+    <p class="mt-4 text-xs font-semibold uppercase tracking-widest text-rose-300">
+      NSW Biodiversity Conservation Act 2016 · Commonwealth EPBC Act
+    </p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">
+      Threatened Species of the Big Scrub
+    </h1>
+    <p class="mt-4 text-base text-mist-100/85 max-w-3xl leading-relaxed">
+      Lowland Rainforest in the NSW North Coast Bioregion is listed as an <strong>Endangered Ecological Community (EEC)</strong>.
+      Explore <strong>{threatened.length} documented threatened flora and fauna species</strong> that depend on our 13 remaining reserves
+      and private landowner corridors across Lismore, Byron, Ballina, Kyogle, and Tweed.
+    </p>
+  </PageHero>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+    <!-- Summary KPI Strip -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <a href="#critically-endangered" class="rounded-2xl bg-white border border-mist-200 p-5 hover:border-red-400 transition-colors">
+        <p class="text-xs font-semibold uppercase tracking-wider text-red-700">Critically Endangered</p>
+        <p class="mt-1 font-serif text-3xl font-bold text-canopy-900">{criticallyEndangered.length}</p>
+        <p class="mt-1 text-xs text-ink-500">Highest statutory protection</p>
+      </a>
+      <a href="#endangered" class="rounded-2xl bg-white border border-mist-200 p-5 hover:border-rose-400 transition-colors">
+        <p class="text-xs font-semibold uppercase tracking-wider text-rose-700">Endangered</p>
+        <p class="mt-1 font-serif text-3xl font-bold text-canopy-900">{endangered.length}</p>
+        <p class="mt-1 text-xs text-ink-500">NSW BC Act / EPBC listed</p>
+      </a>
+      <a href="#vulnerable" class="rounded-2xl bg-white border border-mist-200 p-5 hover:border-amber-400 transition-colors">
+        <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Vulnerable</p>
+        <p class="mt-1 font-serif text-3xl font-bold text-canopy-900">{vulnerable.length}</p>
+        <p class="mt-1 text-xs text-ink-500">Corridor-dependent flora &amp; fauna</p>
+      </a>
+      <div class="rounded-2xl bg-canopy-950 text-mist-50 p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-fern-400">NSW BioNet Geoprivacy</p>
+        <p class="mt-2 text-xs text-mist-100/80 leading-relaxed">
+          Exact reserve &amp; GPS localities for Endangered &amp; Critically Endangered species are automatically generalized across this site to prevent poaching and disturbance.
+        </p>
+      </div>
+    </div>
+
+    {sections.filter((sec) => sec.items.length > 0).map((sec) => (
+      <div id={sec.id} class="space-y-5 scroll-mt-24">
+        <div class="border-b border-mist-200 pb-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-canopy-900">{sec.title}</h2>
+            <span class={`px-3 py-0.5 rounded-full text-xs font-bold border ${sec.badgeClass}`}>
+              {sec.items.length} {sec.items.length === 1 ? 'species' : 'species'}
+            </span>
+          </div>
+          <p class="mt-2 text-sm text-ink-700 max-w-3xl">{sec.description}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {sec.items.map((sp) => {
+            const thumb = speciesThumbUrl(sp);
+            return (
+              <a
+                href={`/species/${sp.slug}`}
+                class="group rounded-2xl overflow-hidden bg-white border border-mist-200 hover:border-canopy-600/50 hover:shadow-md transition-all flex flex-col"
+              >
+                <div class="relative aspect-[4/3] bg-canopy-950 overflow-hidden">
+                  {thumb ? (
+                    <img
+                      src={thumb}
+                      alt={`${sp.common_name} (${sp.scientific_name})`}
+                      loading="lazy"
+                      decoding="async"
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div class="w-full h-full flex items-center justify-center p-6 text-center text-mist-100/80 font-serif italic">
+                      {sp.scientific_name}
+                    </div>
+                  )}
+                  <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-canopy-950/80 text-mist-50 backdrop-blur-sm">
+                      {TAXON_GROUP_LABELS[sp.taxon_group] || sp.taxon_group}
+                    </span>
+                    <span class={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${sec.badgeClass}`}>
+                      NSW: {sp.nsw_status}
+                    </span>
+                  </div>
+                </div>
+                <div class="p-5 flex-1 flex flex-col">
+                  <h3 class="font-serif text-lg font-bold text-canopy-900 group-hover:text-canopy-700">
+                    {sp.common_name}
+                  </h3>
+                  <p class="text-xs italic text-ink-500 mt-0.5">
+                    {sp.scientific_name} · <span class="not-italic font-mono">{sp.family}</span>
+                  </p>
+                  {sp.epbc_status && sp.epbc_status !== 'Not Listed' && (
+                    <p class="mt-1.5 text-[11px] font-semibold text-rose-700">
+                      Commonwealth EPBC Act: {sp.epbc_status}
+                    </p>
+                  )}
+                  <p class="mt-2.5 text-sm text-ink-700 line-clamp-2 leading-relaxed flex-1">{sp.summary}</p>
+                  <span class="mt-3 inline-block text-xs font-semibold text-canopy-700">
+                    View Full Profile &amp; Conservation Notes &rarr;
+                  </span>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+
+    <ConversionBanner variant="consulting-vmp" source="threatened-species-hub" />
+  </section>
+</BaseLayout>

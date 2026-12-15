@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { TAXON_GROUP_LABELS, type SpeciesRecord, type TaxonGroup } from '../data/types';
+import { TAXON_GROUP_LABELS, type TaxonGroup } from '../data/types';
 
-interface CompactSpeciesCard {
+export interface CompactSpeciesCard {
   slug: string;
   scientific_name: string;
   common_name: string;
@@ -16,16 +16,36 @@ interface CompactSpeciesCard {
   is_koala_food_tree?: boolean;
   is_bush_food?: boolean;
   myrtle_rust_risk?: string;
+  remnant_slugs?: string[];
   thumb_url?: string | null;
   photographer_name?: string | null;
   license_code?: string | null;
 }
 
+export interface RemnantOption {
+  slug: string;
+  name: string;
+  suburb: string;
+  species_count: number;
+}
+
 interface Props {
   initialItems: CompactSpeciesCard[];
+  remnants: RemnantOption[];
   initialKingdom?: string;
   initialGroup?: string;
 }
+
+const PAGE_SIZE = 36;
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+const STATUS_RANK: Record<string, number> = {
+  'Critically Endangered': 0,
+  Endangered: 1,
+  Vulnerable: 2,
+  'Near Threatened': 3,
+  'Least Concern': 4,
+};
 
 const STATUS_STYLES: Record<string, string> = {
   'Critically Endangered': 'bg-red-100 text-red-900 border-red-300',
@@ -34,25 +54,62 @@ const STATUS_STYLES: Record<string, string> = {
   'Least Concern': 'bg-emerald-50 text-canopy-800 border-emerald-200',
 };
 
-export default function SpeciesDirectory({ initialItems, initialKingdom = '', initialGroup = '' }: Props) {
+export default function SpeciesDirectory({ initialItems, remnants, initialKingdom = '', initialGroup = '' }: Props) {
   const [query, setQuery] = useState('');
   const [kingdom, setKingdom] = useState(initialKingdom);
   const [group, setGroup] = useState(initialGroup);
+  const [family, setFamily] = useState('');
+  const [remnant, setRemnant] = useState('');
   const [stratum, setStratum] = useState('');
+  const [letter, setLetter] = useState('');
+  const [sortBy, setSortBy] = useState<'featured' | 'az' | 'za' | 'scientific' | 'status'>('featured');
   const [threatenedOnly, setThreatenedOnly] = useState(false);
   const [bushFoodOnly, setBushFoodOnly] = useState(false);
   const [koalaOnly, setKoalaOnly] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(36);
+  const [page, setPage] = useState(1);
   const [liveItems, setLiveItems] = useState<CompactSpeciesCard[] | null>(null);
   const [liveTotal, setLiveTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Instant client-side filter for 0ms responsiveness AND live D1 FTS5 sync when searching
-  const filteredLocal = useMemo(() => {
+  // Sync URL query params on mount (supports /species?remnant=..., ?family=..., ?group=..., ?threatened=1, ?letter=A)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get('q')) setQuery(sp.get('q') || '');
+    if (sp.get('kingdom')) setKingdom(sp.get('kingdom') || '');
+    if (sp.get('group')) setGroup(sp.get('group') || '');
+    if (sp.get('family')) setFamily(sp.get('family') || '');
+    if (sp.get('remnant')) setRemnant(sp.get('remnant') || '');
+    if (sp.get('stratum')) setStratum(sp.get('stratum') || '');
+    if (sp.get('letter')) setLetter((sp.get('letter') || '').toUpperCase().slice(0, 1));
+    if (sp.get('threatened') === '1') setThreatenedOnly(true);
+    if (sp.get('bushfood') === '1') setBushFoodOnly(true);
+    if (sp.get('koala') === '1') setKoalaOnly(true);
+  }, []);
+
+  // Dynamically compute taxonomic Family options with counts (scoped to active kingdom/group/remnant)
+  const familyOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of initialItems) {
+      if (kingdom && item.kingdom !== kingdom) continue;
+      if (group && item.taxon_group !== group) continue;
+      if (remnant && !(item.remnant_slugs || []).includes(remnant)) continue;
+      if (!item.family || item.family === 'Unknown') continue;
+      counts.set(item.family, (counts.get(item.family) || 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [initialItems, kingdom, group, remnant]);
+
+  // Base filtered list (before A-Z letter filter, so we can highlight available letters)
+  const filteredBeforeLetter = useMemo(() => {
     const q = query.trim().toLowerCase();
     return initialItems.filter((item) => {
       if (kingdom && item.kingdom !== kingdom) return false;
       if (group && item.taxon_group !== group) return false;
+      if (family && item.family !== family) return false;
+      if (remnant && !(item.remnant_slugs || []).includes(remnant)) return false;
       if (stratum && item.stratum !== stratum) return false;
       if (threatenedOnly && !['Vulnerable', 'Endangered', 'Critically Endangered'].includes(item.nsw_status)) return false;
       if (bushFoodOnly && !item.is_bush_food) return false;
@@ -63,7 +120,35 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
       }
       return true;
     });
-  }, [initialItems, query, kingdom, group, stratum, threatenedOnly, bushFoodOnly, koalaOnly]);
+  }, [initialItems, query, kingdom, group, family, remnant, stratum, threatenedOnly, bushFoodOnly, koalaOnly]);
+
+  const availableLetters = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of filteredBeforeLetter) {
+      const ch = (item.common_name || '').trim().charAt(0).toUpperCase();
+      if (/^[A-Z]$/.test(ch)) set.add(ch);
+    }
+    return set;
+  }, [filteredBeforeLetter]);
+
+  const filteredLocal = useMemo(() => {
+    const list = letter
+      ? filteredBeforeLetter.filter((item) => (item.common_name || '').trim().toUpperCase().startsWith(letter))
+      : [...filteredBeforeLetter];
+
+    list.sort((a, b) => {
+      if (sortBy === 'az') return a.common_name.localeCompare(b.common_name);
+      if (sortBy === 'za') return b.common_name.localeCompare(a.common_name);
+      if (sortBy === 'scientific') return a.scientific_name.localeCompare(b.scientific_name);
+      if (sortBy === 'status') {
+        const diff = (STATUS_RANK[a.nsw_status] ?? 4) - (STATUS_RANK[b.nsw_status] ?? 4);
+        return diff !== 0 ? diff : a.common_name.localeCompare(b.common_name);
+      }
+      if (a.is_keystone !== b.is_keystone) return a.is_keystone ? -1 : 1;
+      return a.common_name.localeCompare(b.common_name);
+    });
+    return list;
+  }, [filteredBeforeLetter, letter, sortBy]);
 
   // Query live Cloudflare Worker D1 FTS5 API when user enters a multi-word search
   useEffect(() => {
@@ -77,10 +162,13 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({ q, limit: '60' });
+        const params = new URLSearchParams({ q, limit: '100', sort: sortBy });
         if (kingdom) params.set('kingdom', kingdom);
         if (group) params.set('group', group);
+        if (family) params.set('family', family);
+        if (remnant) params.set('remnant', remnant);
         if (stratum) params.set('stratum', stratum);
+        if (letter) params.set('letter', letter);
         if (threatenedOnly) params.set('threatened', '1');
         if (bushFoodOnly) params.set('bushfood', '1');
         if (koalaOnly) params.set('koala', '1');
@@ -121,27 +209,45 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [query, kingdom, group, stratum, threatenedOnly, bushFoodOnly, koalaOnly]);
+  }, [query, kingdom, group, family, remnant, stratum, letter, sortBy, threatenedOnly, bushFoodOnly, koalaOnly]);
 
   const activeList = liveItems !== null ? liveItems : filteredLocal;
   const totalCount = liveTotal !== null ? liveTotal : filteredLocal.length;
-  const shown = activeList.slice(0, visibleCount);
+  const totalPages = Math.max(1, Math.ceil(activeList.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const shown = activeList.slice(startIdx, startIdx + PAGE_SIZE);
+
+  const selectedRemnantObj = remnants.find((r) => r.slug === remnant);
+  const hasFilters = Boolean(query || kingdom || group || family || remnant || stratum || letter || threatenedOnly || bushFoodOnly || koalaOnly);
 
   const resetAll = () => {
     setQuery('');
     setKingdom('');
     setGroup('');
+    setFamily('');
+    setRemnant('');
     setStratum('');
+    setLetter('');
+    setSortBy('featured');
     setThreatenedOnly(false);
     setBushFoodOnly(false);
     setKoalaOnly(false);
-    setVisibleCount(36);
+    setPage(1);
+  };
+
+  const goToPage = (nextPage: number) => {
+    const clamped = Math.max(1, Math.min(nextPage, totalPages));
+    setPage(clamped);
+    if (typeof window !== 'undefined') {
+      document.getElementById('species-results-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   return (
-    <div>
-      {/* Search & Filter Control Panel */}
-      <div className="rounded-2xl bg-white border border-mist-200 p-4 sm:p-6 shadow-sm">
+    <div id="species-results-top">
+      {/* Search & Multi-Facet Filter Control Panel */}
+      <div className="rounded-2xl bg-white border border-mist-200 p-4 sm:p-6 shadow-sm space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-5">
             <label htmlFor="species-search" className="block text-xs font-semibold uppercase tracking-wider text-ink-500 mb-1.5">
@@ -153,9 +259,9 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
-                setVisibleCount(36);
+                setPage(1);
               }}
-              placeholder="e.g. Strangler Fig, Wompoo, Macadamia, Koala, Ficus..."
+              placeholder="e.g. Strangler Fig, Wompoo, Birdwing, Macadamia, Ficus..."
               className="w-full px-3.5 py-2.5 rounded-xl border border-mist-200 bg-mist-50/70 text-sm focus:outline-none focus:ring-2 focus:ring-canopy-600"
             />
           </div>
@@ -170,7 +276,8 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
               onChange={(e) => {
                 setKingdom(e.target.value);
                 setGroup('');
-                setVisibleCount(36);
+                setFamily('');
+                setPage(1);
               }}
               className="w-full px-3 py-2.5 rounded-xl border border-mist-200 bg-mist-50/70 text-sm"
             >
@@ -190,7 +297,8 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
               value={group}
               onChange={(e) => {
                 setGroup(e.target.value);
-                setVisibleCount(36);
+                setFamily('');
+                setPage(1);
               }}
               className="w-full px-3 py-2.5 rounded-xl border border-mist-200 bg-mist-50/70 text-sm"
             >
@@ -212,7 +320,7 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
               value={stratum}
               onChange={(e) => {
                 setStratum(e.target.value);
-                setVisibleCount(36);
+                setPage(1);
               }}
               className="w-full px-3 py-2.5 rounded-xl border border-mist-200 bg-mist-50/70 text-sm"
             >
@@ -228,12 +336,128 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
           </div>
         </div>
 
-        {/* Trait Toggle Chips */}
-        <div className="mt-4 pt-4 border-t border-mist-100 flex flex-wrap items-center justify-between gap-3">
+        {/* Row 2: Reserve/Remnant, Taxonomic Family & Sort */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-5">
+            <label htmlFor="remnant-filter" className="block text-xs font-semibold uppercase tracking-wider text-ink-500 mb-1.5">
+              Filter by Reserve / Big Scrub Remnant
+            </label>
+            <select
+              id="remnant-filter"
+              value={remnant}
+              onChange={(e) => {
+                setRemnant(e.target.value);
+                setPage(1);
+              }}
+              className="w-full px-3 py-2.5 rounded-xl border border-mist-200 bg-mist-50/70 text-sm"
+            >
+              <option value="">All 13 Big Scrub Reserves</option>
+              {remnants.map((r) => (
+                <option key={r.slug} value={r.slug}>
+                  {r.name} — {r.suburb} ({r.species_count} species)
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-4">
+            <label htmlFor="family-filter" className="block text-xs font-semibold uppercase tracking-wider text-ink-500 mb-1.5">
+              Taxonomic Family ({familyOptions.length})
+            </label>
+            <select
+              id="family-filter"
+              value={family}
+              onChange={(e) => {
+                setFamily(e.target.value);
+                setPage(1);
+              }}
+              className="w-full px-3 py-2.5 rounded-xl border border-mist-200 bg-mist-50/70 text-sm"
+            >
+              <option value="">All Families</option>
+              {familyOptions.map((f) => (
+                <option key={f.name} value={f.name}>
+                  {f.name} ({f.count})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-3">
+            <label htmlFor="sort-filter" className="block text-xs font-semibold uppercase tracking-wider text-ink-500 mb-1.5">
+              Sort Order
+            </label>
+            <select
+              id="sort-filter"
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as any);
+                setPage(1);
+              }}
+              className="w-full px-3 py-2.5 rounded-xl border border-mist-200 bg-mist-50/70 text-sm"
+            >
+              <option value="featured">Keystone &amp; Featured First</option>
+              <option value="az">Common Name (A–Z)</option>
+              <option value="za">Common Name (Z–A)</option>
+              <option value="scientific">Scientific Name (A–Z)</option>
+              <option value="status">Conservation Status (Most Threatened)</option>
+            </select>
+          </div>
+        </div>
+
+        {/* A–Z Quick-Jump Bar */}
+        <div className="pt-3 border-t border-mist-100">
+          <div className="flex items-center gap-1 flex-wrap">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-500 mr-1.5">A–Z:</span>
+            <button
+              type="button"
+              onClick={() => {
+                setLetter('');
+                setPage(1);
+              }}
+              className={`px-2 py-1 rounded-md text-xs font-semibold transition-colors ${
+                letter === ''
+                  ? 'bg-canopy-800 text-white'
+                  : 'text-ink-700 hover:bg-mist-100'
+              }`}
+            >
+              All
+            </button>
+            {ALPHABET.map((ch) => {
+              const hasAny = availableLetters.has(ch);
+              const active = letter === ch;
+              return (
+                <button
+                  key={ch}
+                  type="button"
+                  disabled={!hasAny}
+                  onClick={() => {
+                    setLetter(active ? '' : ch);
+                    setPage(1);
+                  }}
+                  className={`w-7 h-7 rounded-md text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-canopy-800 text-white'
+                      : hasAny
+                        ? 'text-ink-700 hover:bg-mist-100'
+                        : 'text-ink-300 opacity-35 cursor-not-allowed'
+                  }`}
+                >
+                  {ch}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Trait Toggle Chips + Result Counter */}
+        <div className="pt-3 border-t border-mist-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setThreatenedOnly((v) => !v)}
+              onClick={() => {
+                setThreatenedOnly((v) => !v);
+                setPage(1);
+              }}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                 threatenedOnly
                   ? 'bg-rose-700 text-white border-rose-700'
@@ -244,7 +468,10 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
             </button>
             <button
               type="button"
-              onClick={() => setBushFoodOnly((v) => !v)}
+              onClick={() => {
+                setBushFoodOnly((v) => !v);
+                setPage(1);
+              }}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                 bushFoodOnly
                   ? 'bg-basalt-700 text-white border-basalt-700'
@@ -255,7 +482,10 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
             </button>
             <button
               type="button"
-              onClick={() => setKoalaOnly((v) => !v)}
+              onClick={() => {
+                setKoalaOnly((v) => !v);
+                setPage(1);
+              }}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                 koalaOnly
                   ? 'bg-canopy-800 text-white border-canopy-800'
@@ -264,28 +494,45 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
             >
               Primary Koala Food Trees
             </button>
-            {(query || kingdom || group || stratum || threatenedOnly || bushFoodOnly || koalaOnly) && (
+            {hasFilters && (
               <button
                 type="button"
                 onClick={resetAll}
                 className="px-3 py-1.5 rounded-full text-xs font-semibold text-basalt-700 hover:underline"
               >
-                Reset Filters
+                Reset All Filters
               </button>
             )}
           </div>
 
           <p className="text-xs font-medium text-ink-500">
-            {loading ? 'Searching D1 database...' : `Showing ${shown.length} of ${totalCount} verified Big Scrub species`}
+            {loading
+              ? 'Searching D1 database...'
+              : `Showing ${activeList.length === 0 ? 0 : startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, activeList.length)} of ${totalCount} verified Big Scrub species`}
           </p>
         </div>
+
+        {/* Active Remnant Info Pill */}
+        {selectedRemnantObj && (
+          <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-canopy-900">
+              Showing verified species recorded at <strong>{selectedRemnantObj.name}</strong> ({selectedRemnantObj.suburb}).
+              <span className="text-ink-500 ml-1">Sensitive Endangered locations are hidden per NSW BioNet guidelines.</span>
+            </span>
+            <a href={`/visit/${selectedRemnantObj.slug}`} className="font-semibold text-canopy-800 hover:underline">
+              Open {selectedRemnantObj.name} Visitor Guide &rarr;
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Species Grid */}
       {shown.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-mist-200 bg-white p-10 text-center">
           <p className="font-serif text-xl font-bold text-canopy-900">No matching Big Scrub species found</p>
-          <p className="mt-2 text-sm text-ink-500">Try clearing a filter or searching by family name (e.g. Moraceae, Myrtaceae, Columbidae).</p>
+          <p className="mt-2 text-sm text-ink-500">
+            Try clearing a filter or searching by family name (e.g. Myrtaceae, Lauraceae, Orchidaceae, Columbidae).
+          </p>
           <button
             type="button"
             onClick={resetAll}
@@ -369,6 +616,11 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
                     {sp.is_koala_food_tree && (
                       <span className="px-2 py-0.5 rounded bg-emerald-100 text-canopy-900 font-medium">Koala Tree</span>
                     )}
+                    {(sp.remnant_slugs?.length ?? 0) > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-mist-100 text-ink-700 font-medium">
+                        {sp.remnant_slugs!.length} {sp.remnant_slugs!.length === 1 ? 'reserve' : 'reserves'}
+                      </span>
+                    )}
                   </div>
                   <span className="font-semibold text-canopy-700 group-hover:translate-x-0.5 transition-transform">
                     Profile &rarr;
@@ -380,14 +632,53 @@ export default function SpeciesDirectory({ initialItems, initialKingdom = '', in
         </div>
       )}
 
-      {visibleCount < activeList.length && (
-        <div className="mt-8 text-center">
+      {/* Numbered Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
-            onClick={() => setVisibleCount((n) => n + 36)}
-            className="px-6 py-3 rounded-xl bg-canopy-900 hover:bg-canopy-800 text-white text-sm font-semibold shadow-sm transition-colors"
+            disabled={safePage <= 1}
+            onClick={() => goToPage(safePage - 1)}
+            className="px-4 py-2 rounded-xl border border-mist-200 bg-white text-sm font-semibold text-canopy-900 hover:bg-mist-50 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Load More Species ({activeList.length - visibleCount} remaining)
+            &larr; Previous
+          </button>
+
+          {Array.from({ length: totalPages }, (_, idx) => idx + 1)
+            .filter((p) => p === 1 || p === totalPages || Math.abs(p - safePage) <= 2)
+            .reduce<Array<number | 'gap'>>((acc, p, idx, arr) => {
+              if (idx > 0 && p - arr[idx - 1] > 1) acc.push('gap');
+              acc.push(p);
+              return acc;
+            }, [])
+            .map((entry, idx) =>
+              entry === 'gap' ? (
+                <span key={`gap-${idx}`} className="px-2 text-ink-500 text-sm">
+                  &hellip;
+                </span>
+              ) : (
+                <button
+                  key={entry}
+                  type="button"
+                  onClick={() => goToPage(entry)}
+                  className={`w-10 h-10 rounded-xl text-sm font-bold transition-colors ${
+                    entry === safePage
+                      ? 'bg-canopy-900 text-white shadow-sm'
+                      : 'border border-mist-200 bg-white text-canopy-900 hover:bg-mist-50'
+                  }`}
+                >
+                  {entry}
+                </button>
+              )
+            )}
+
+          <button
+            type="button"
+            disabled={safePage >= totalPages}
+            onClick={() => goToPage(safePage + 1)}
+            className="px-4 py-2 rounded-xl border border-mist-200 bg-white text-sm font-semibold text-canopy-900 hover:bg-mist-50 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Next &rarr;
           </button>
         </div>
       )}
