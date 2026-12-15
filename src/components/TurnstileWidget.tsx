@@ -64,7 +64,7 @@ function loadTurnstileScript(): Promise<void> {
 }
 
 interface Props {
-  action: 'sighting' | 'lead';
+  action: 'sighting' | 'lead' | 'contact';
   onToken: (token: string) => void;
   resetCounter: number;
   theme?: 'dark' | 'light' | 'auto';

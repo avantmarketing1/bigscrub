@@ -626,6 +626,103 @@ app.post('/api/leads', async (c) => {
 });
 
 // ═══════════════════════════════════════════════════════════════════════
+// 6b. CONTACT FORM (TURNSTILE + D1 + PRIVATE SERVICE BINDING TO FTF SES)
+// ═══════════════════════════════════════════════════════════════════════
+app.post('/api/contact', async (c) => {
+  let body: Record<string, string>;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'Invalid request body.' }, 400);
+  }
+
+  // Silent honeypot check
+  if (body.website && body.website.trim()) {
+    return c.json({ ok: true, message: 'Thanks for reaching out!' });
+  }
+
+  const tsCheck = await verifyTurnstileToken({
+    token: body['cf-turnstile-response'] || body.turnstile_token,
+    secret: c.env.TURNSTILE_SECRET_KEY,
+    expectedAction: 'contact',
+    allowedHostnamesCsv: c.env.TURNSTILE_HOSTNAMES,
+    remoteIp: c.req.header('CF-Connecting-IP') || null,
+  });
+  if (!tsCheck.ok) {
+    return c.json({ error: tsCheck.reason || 'Verification failed. Please complete the human check.' }, 403);
+  }
+
+  const name = (body.name || '').replace(/<[^>]*>/g, '').trim().slice(0, 80);
+  const email = (body.email || '').trim().toLowerCase();
+  const topic = (body.topic || 'General Enquiry').replace(/<[^>]*>/g, '').trim().slice(0, 100) || 'General Enquiry';
+  const postcode = (body.postcode || '').replace(/<[^>]*>/g, '').trim().slice(0, 40);
+  const message = (body.message || '').replace(/<[^>]*>/g, '').trim().slice(0, 4000);
+
+  if (!name) return c.json({ error: 'Please enter your name.' }, 400);
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 190) {
+    return c.json({ error: 'Please enter a valid email address.' }, 400);
+  }
+  if (message.length < 5) {
+    return c.json({ error: 'Please enter a message before sending.' }, 400);
+  }
+
+  const inserted = await c.env.DB.prepare(
+    `INSERT INTO contact_messages (name, email, topic, postcode, message)
+     VALUES (?, ?, ?, ?, ?)`
+  )
+    .bind(name, email, topic, postcode || null, message)
+    .run();
+
+  const rowId = inserted.meta?.last_row_id;
+
+  // Forward via private Service Binding to fieldtoforest-site (/api/funnel/contact)
+  // Reuses existing AWS SES email delivery + Field to Forest Admin Contact Inbox (zero AWS secrets needed here!)
+  if (c.env.FTF_SITE) {
+    const visitorIp = c.req.header('CF-Connecting-IP') || '';
+    const visitorUa = c.req.header('User-Agent') || 'Mozilla/5.0 BigScrubContact';
+    const enrichedMessage = [
+      postcode ? `Suburb / Postcode: ${postcode}` : null,
+      'Source: https://bigscrub.com.au/contact',
+      '',
+      message,
+    ]
+      .filter((line) => line !== null)
+      .join('\n');
+
+    try {
+      const ftfRes = await c.env.FTF_SITE.fetch('https://fieldtoforestfarm.com.au/api/funnel/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'User-Agent': visitorUa,
+          Referer: `${c.env.SITE_URL}/contact`,
+          ...(visitorIp ? { 'X-Forwarded-For': visitorIp } : {}),
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          subject: `[BigScrub.com.au] ${topic}`,
+          message: enrichedMessage,
+        }),
+      });
+      if (ftfRes.ok && rowId) {
+        c.executionCtx.waitUntil(
+          c.env.DB.prepare('UPDATE contact_messages SET synced_to_ftf = 1 WHERE id = ?').bind(rowId).run().catch(() => {})
+        );
+      }
+    } catch {
+      // Message is already safely persisted in bigscrub-db even if downstream notify temporarily fails
+    }
+  }
+
+  return c.json({
+    ok: true,
+    message: `Thanks, ${name}! Your message has been sent to the Big Scrub & Field to Forest team. We'll reply to ${email} shortly.`,
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════
 // 7. ZERO-LATENCY OUTBOUND ATTRIBUTION REDIRECTS (/go/:target)
 // ═══════════════════════════════════════════════════════════════════════
 const REDIRECT_TARGETS: Record<string, { path: string; campaign: string; promo?: boolean }> = {

@@ -6,7 +6,7 @@
 export async function verifyTurnstileToken(params: {
   token: string | undefined;
   secret: string | undefined;
-  expectedAction: 'sighting' | 'lead';
+  expectedAction: 'sighting' | 'lead' | 'contact';
   allowedHostnamesCsv: string | undefined;
   remoteIp: string | null;
 }): Promise<{ ok: boolean; reason?: string }> {
