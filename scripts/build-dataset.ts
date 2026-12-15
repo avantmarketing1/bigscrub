@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { BIG_SCRUB_SPECIES } from '../../rainforest-regen/client/src/data/bigScrubSpecies.ts';
 import { EXTRA_FLORA } from './extra-flora.ts';
 import { FAUNA_AND_FUNGI } from './bigscrub-fauna-fungi.ts';
+import { EXTRA_LOCAL_FUNGI } from './extra-local-fungi.ts';
 import { REMNANTS } from '../src/data/remnants.ts';
 import { TRAILS } from '../src/data/trails.ts';
 import type { SpeciesRecord, TaxonGroup, FloraStratum } from '../src/data/types.ts';
@@ -211,6 +212,44 @@ for (const ff of FAUNA_AND_FUNGI) {
       habitat_stratum: ff.habitat_stratum || 'Subtropical rainforest',
       call_description: ff.call_description,
       landowner_habitat_advice: ff.landowner_habitat_advice,
+    },
+    media: [],
+  });
+}
+
+// 3a. Add Curated Local Big Scrub & Northern Rivers Macrofungi (scripts/extra-local-fungi.ts)
+for (const lf of EXTRA_LOCAL_FUNGI) {
+  const key = lf.scientific_name.toLowerCase();
+  if (byScientific.has(key)) continue;
+  const slug = lf.scientific_name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  byScientific.set(key, {
+    slug,
+    scientific_name: lf.scientific_name,
+    common_name: lf.common_name,
+    alternate_names: lf.alternate_names || [],
+    kingdom: 'fungi',
+    taxon_group: 'fungus',
+    family: lf.family,
+    nsw_status: 'Least Concern',
+    epbc_status: 'Not Listed',
+    is_big_scrub_endemic: false,
+    is_keystone: Boolean(lf.is_keystone),
+    is_sensitive_location: false,
+    summary: lf.summary,
+    description_md: `### Role in the Big Scrub Ecosystem\n${lf.ecology_notes}\n\n### Field Identification\n${lf.identification_tips}\n\n### How Landowners Can Support This Species\n${lf.landowner_habitat_advice}`,
+    identification_tips: lf.identification_tips,
+    ecology_notes: lf.ecology_notes,
+    seasonality: lf.seasonality || {},
+    data_tier: 'verified',
+    shop_bridge_slug: 'mushrooms',
+    fauna: {
+      activity_pattern: 'cathemeral',
+      diet_guild: lf.diet_guild,
+      habitat_stratum: lf.habitat_stratum,
+      landowner_habitat_advice: lf.landowner_habitat_advice,
     },
     media: [],
   });

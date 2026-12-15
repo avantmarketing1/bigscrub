@@ -510,7 +510,8 @@ async function main() {
     );
   }
 
-  const migPath = path.join(ROOT, 'migrations', '0004_expand_atlas.sql');
+  const migName = process.env.D1_MIGRATION_FILE || '0004_expand_atlas.sql';
+  const migPath = path.join(ROOT, 'migrations', migName);
   fs.writeFileSync(migPath, sqlLines.join('\n') + '\n');
   console.log(`🗄️  Generated additive D1 expansion migration: ${migPath} (${sqlLines.length} statements)`);
 }
