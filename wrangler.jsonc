@@ -5,8 +5,8 @@
   "compatibility_date": "2026-12-15",
   "compatibility_flags": ["nodejs_compat"],
   "routes": [
-    { "pattern": "bigscrub.com.au/*", "zone_name": "bigscrub.com.au" },
-    { "pattern": "www.bigscrub.com.au/*", "zone_name": "bigscrub.com.au" }
+    { "pattern": "bigscrub.com.au", "custom_domain": true },
+    { "pattern": "www.bigscrub.com.au", "custom_domain": true }
   ],
   "assets": {
     "directory": "./dist",
