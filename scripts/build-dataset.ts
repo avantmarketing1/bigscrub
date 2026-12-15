@@ -319,31 +319,37 @@ const remnantsGeoJson = {
 fs.writeFileSync(path.join(dataDir, 'remnants.geojson'), JSON.stringify(remnantsGeoJson, null, 2));
 
 for (const tr of TRAILS) {
-  const geo = {
-    type: 'FeatureCollection',
-    features: [
-      {
-        type: 'Feature',
-        properties: {
-          slug: tr.slug,
-          name: tr.name,
-          distance_km: tr.distance_km,
-          grade: tr.grade,
-          remnant_slug: tr.remnant_slug,
+  // Preserve surveyed OpenStreetMap trail GeoJSON/GPX if already fetched by scripts/fetch-osm-geometries.ts
+  const geoPath = path.join(trailsDir, `${tr.slug}.geojson`);
+  const gpxPath = path.join(trailsDir, `${tr.slug}.gpx`);
+  if (!fs.existsSync(geoPath)) {
+    const geo = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: {
+            slug: tr.slug,
+            name: tr.name,
+            distance_km: tr.distance_km,
+            grade: tr.grade,
+            remnant_slug: tr.remnant_slug,
+          },
+          geometry: {
+            type: 'LineString',
+            coordinates: tr.coordinates,
+          },
         },
-        geometry: {
-          type: 'LineString',
-          coordinates: tr.coordinates,
-        },
-      },
-    ],
-  };
-  fs.writeFileSync(path.join(trailsDir, `${tr.slug}.geojson`), JSON.stringify(geo, null, 2));
+      ],
+    };
+    fs.writeFileSync(geoPath, JSON.stringify(geo, null, 2));
+  }
 
-  const trkpts = tr.coordinates
-    .map(([lng, lat]) => `      <trkpt lat="${lat}" lon="${lng}"></trkpt>`)
-    .join('\n');
-  const gpx = `<?xml version="1.0" encoding="UTF-8"?>
+  if (!fs.existsSync(gpxPath)) {
+    const trkpts = tr.coordinates
+      .map(([lng, lat]) => `      <trkpt lat="${lat}" lon="${lng}"></trkpt>`)
+      .join('\n');
+    const gpx = `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata>
     <name>${tr.name.replace(/&/g, '&amp;')}</name>
@@ -357,7 +363,8 @@ ${trkpts}
   </trk>
 </gpx>
 `;
-  fs.writeFileSync(path.join(trailsDir, `${tr.slug}.gpx`), gpx);
+    fs.writeFileSync(gpxPath, gpx);
+  }
 }
 
 // Save canonical dataset bundle for harvest-media.ts and SQL generation

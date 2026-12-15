@@ -1,18 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="bigscrub.com.au (OpenStreetMap surveyed geometry)" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata>
     <name>Victoria Park Big Scrub Boardwalk</name>
-    <desc>An effortless, wheelchair- and pram-accessible elevated timber boardwalk threading directly through old-growth Big Scrub rainforest. Ideal for all ages, botanical photography, and quiet morning birdwatching beneath 35-metre Strangler Figs and White Booyongs.</desc>
+    <desc>Victoria Park Big Scrub Boardwalk</desc>
   </metadata>
   <trk>
     <name>Victoria Park Big Scrub Boardwalk</name>
     <trkseg>
-      <trkpt lat="-28.9022" lon="153.4117"></trkpt>
-      <trkpt lat="-28.9019" lon="153.4123"></trkpt>
-      <trkpt lat="-28.9024" lon="153.4129"></trkpt>
-      <trkpt lat="-28.9031" lon="153.4125"></trkpt>
-      <trkpt lat="-28.9029" lon="153.4118"></trkpt>
-      <trkpt lat="-28.9022" lon="153.4117"></trkpt>
+      <trkpt lat="-28.9029237" lon="153.4105072"></trkpt>
+      <trkpt lat="-28.9030471" lon="153.4104559"></trkpt>
+      <trkpt lat="-28.9031987" lon="153.4103362"></trkpt>
+      <trkpt lat="-28.903309" lon="153.4102721"></trkpt>
+      <trkpt lat="-28.9034456" lon="153.4100243"></trkpt>
+      <trkpt lat="-28.9034737" lon="153.4099537"></trkpt>
+      <trkpt lat="-28.9035316" lon="153.409879"></trkpt>
+      <trkpt lat="-28.9035765" lon="153.4098896"></trkpt>
+      <trkpt lat="-28.9036009" lon="153.4099366"></trkpt>
+      <trkpt lat="-28.903642" lon="153.4099986"></trkpt>
+      <trkpt lat="-28.9037037" lon="153.4100307"></trkpt>
+      <trkpt lat="-28.9037449" lon="153.410052"></trkpt>
+      <trkpt lat="-28.9037935" lon="153.4101183"></trkpt>
+      <trkpt lat="-28.9038141" lon="153.4101931"></trkpt>
+      <trkpt lat="-28.9038366" lon="153.4102529"></trkpt>
+      <trkpt lat="-28.9038721" lon="153.4103384"></trkpt>
+      <trkpt lat="-28.9038758" lon="153.4104174"></trkpt>
+      <trkpt lat="-28.9038777" lon="153.4105991"></trkpt>
+      <trkpt lat="-28.9038497" lon="153.4106482"></trkpt>
+      <trkpt lat="-28.9038197" lon="153.4106995"></trkpt>
+      <trkpt lat="-28.9037692" lon="153.4107657"></trkpt>
+      <trkpt lat="-28.9037112" lon="153.4108427"></trkpt>
+      <trkpt lat="-28.9036027" lon="153.4108747"></trkpt>
+      <trkpt lat="-28.9034942" lon="153.4109046"></trkpt>
+      <trkpt lat="-28.903425" lon="153.4109175"></trkpt>
+      <trkpt lat="-28.903324" lon="153.4109132"></trkpt>
+      <trkpt lat="-28.903251" lon="153.4108769"></trkpt>
+      <trkpt lat="-28.9031968" lon="153.410832"></trkpt>
+      <trkpt lat="-28.903122" lon="153.4107978"></trkpt>
+      <trkpt lat="-28.9030789" lon="153.4107465"></trkpt>
+      <trkpt lat="-28.9030079" lon="153.4106931"></trkpt>
+      <trkpt lat="-28.9029592" lon="153.4106033"></trkpt>
+      <trkpt lat="-28.9029237" lon="153.4105072"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.9028189" lon="153.410473"></trkpt>
+      <trkpt lat="-28.9027329" lon="153.4104388"></trkpt>
+      <trkpt lat="-28.902572" lon="153.4104132"></trkpt>
+      <trkpt lat="-28.9023162" lon="153.4104956"></trkpt>
+      <trkpt lat="-28.9022311" lon="153.4104587"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.9022935" lon="153.4103388"></trkpt>
+      <trkpt lat="-28.9022297" lon="153.4103524"></trkpt>
+      <trkpt lat="-28.9021771" lon="153.4103324"></trkpt>
+      <trkpt lat="-28.9021309" lon="153.4102942"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.9023162" lon="153.4104956"></trkpt>
+      <trkpt lat="-28.9023403" lon="153.4106471"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.9029237" lon="153.4105072"></trkpt>
+      <trkpt lat="-28.9028189" lon="153.410473"></trkpt>
     </trkseg>
   </trk>
 </gpx>

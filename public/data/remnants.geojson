@@ -15,8 +15,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          153.4117,
-          -28.9022
+          153.41211,
+          -28.90294
         ]
       }
     },
@@ -34,8 +34,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          153.4426,
-          -28.7453
+          153.4473,
+          -28.74397
         ]
       }
     },
@@ -53,8 +53,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          153.4189,
-          -28.8878
+          153.40412,
+          -28.86582
         ]
       }
     },
@@ -72,8 +72,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          153.3568,
-          -28.7745
+          153.33158,
+          -28.77911
         ]
       }
     },
@@ -82,17 +82,36 @@
       "properties": {
         "slug": "andrew-johnston-big-scrub-nature-reserve",
         "name": "Andrew Johnston Big Scrub Nature Reserve",
-        "suburb": "Whian Whian / Dunoon",
-        "lga": "Lismore City Council",
+        "suburb": "Eureka / Rosebank",
+        "lga": "Byron / Lismore Shires",
         "area_ha": 21,
         "public_access": "open",
-        "summary": "An upland Big Scrub sanctuary near Dunoon & Whian Whian where lowland basalt subtropical rainforest meets warm-temperate Coachwood gullies and ancient Hoop Pines."
+        "summary": "A precious 21-hectare central Big Scrub plateau sanctuary between Eureka, Rosebank, and Clunes—preserving mature basalt subtropical rainforest and critical frugivore stepping-stone habitat."
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          153.3422,
-          -28.6458
+          153.42405,
+          -28.69671
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "big-scrub-flora-reserve",
+        "name": "Big Scrub Flora Reserve",
+        "suburb": "Whian Whian / Gibbergunyah Range Rd",
+        "lga": "Lismore City Council",
+        "area_ha": 196,
+        "public_access": "open",
+        "summary": "The largest continuous lowland-to-foothill remnant of the Big Scrub—196 hectares along Gibbergunyah Range Road right beside Rocky Creek Dam, home to the iconic Big Scrub Loop walking track."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.336,
+          -28.6406
         ]
       }
     },
@@ -105,13 +124,13 @@
         "lga": "Lismore City Council",
         "area_ha": 185,
         "public_access": "open",
-        "summary": "One of the Northern Rivers’ best family-friendly rainforest destinations—offering lakeside subtropical walks, giant Red Cedars, a Water Gallery, and lush picnic lawns."
+        "summary": "One of the Northern Rivers’ best family-friendly rainforest destinations—offering lakeside subtropical walks, giant Red Cedars, a Water Gallery, and lush picnic lawns right beside Big Scrub Flora Reserve."
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          153.3444,
-          -28.6378
+          153.35111,
+          -28.63167
         ]
       }
     },
@@ -129,8 +148,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          153.3849,
-          -28.6134
+          153.38998,
+          -28.61269
         ]
       }
     },
@@ -148,8 +167,46 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          153.3069,
-          -28.5697
+          153.3153,
+          -28.57047
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "hayters-hill-nature-reserve",
+        "name": "Hayters Hill Nature Reserve",
+        "suburb": "Hayters Hill / Byron Bay",
+        "lga": "Byron Shire",
+        "area_ha": 8,
+        "public_access": "restricted",
+        "summary": "A precious 8-hectare eastern Big Scrub remnant perched on high basalt country just 5 km southwest of Byron Bay—acting as a vital stepping stone for migrating fruit-doves between the coast and hinterland."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.58586,
+          -28.67103
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "broken-head-nature-reserve",
+        "name": "Broken Head Nature Reserve",
+        "suburb": "Broken Head / Byron Bay",
+        "lga": "Byron Shire",
+        "area_ha": 98,
+        "public_access": "open",
+        "summary": "Where subtropical littoral rainforest meets the Pacific Ocean—98 hectares of wind-sheared coastal Big Scrub canopy, secluded coves, humpback whale lookouts, and the iconic Three Sisters Walking Track."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.61691,
+          -28.71552
         ]
       }
     },
@@ -158,17 +215,17 @@
       "properties": {
         "slug": "wilson-nature-reserve",
         "name": "Wilson Nature Reserve",
-        "suburb": "East Lismore",
+        "suburb": "East Lismore / Wyrallah Rd",
         "lga": "Lismore City Council",
         "area_ha": 27,
         "public_access": "open",
-        "summary": "A remarkable 27-hectare pocket of lowland subtropical and dry rainforest tucked inside East Lismore—preserving over 150 native plant species and urban koala & bird corridors."
+        "summary": "A remarkable 27-hectare pocket of lowland subtropical and dry rainforest tucked inside Lismore (corner of Wyrallah Rd & City View Dr)—preserving over 150 native plant species and urban koala & bird corridors."
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          153.2974,
-          -28.8214
+          153.28801,
+          -28.83204
         ]
       }
     },
@@ -177,17 +234,17 @@
       "properties": {
         "slug": "rotary-park-lismore",
         "name": "Rotary Park Subtropical Rainforest",
-        "suburb": "Lismore",
+        "suburb": "Lismore (Rotary Drive)",
         "lga": "Lismore City Council",
         "area_ha": 11.5,
         "public_access": "open",
-        "summary": "An accessible urban Big Scrub remnant along Wilsons River tributaries in Lismore—ideal for a quick 20-minute rainforest immersion and spotting flying-foxes, brush-turkeys, and ancient figs."
+        "summary": "An accessible urban Big Scrub remnant right in Lismore off Rotary Drive—ideal for a quick 20-minute rainforest immersion and spotting flying-foxes, brush-turkeys, and ancient figs."
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          153.2932,
-          -28.8148
+          153.29731,
+          -28.81063
         ]
       }
     }

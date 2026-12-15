@@ -1,16 +1,91 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="bigscrub.com.au (OpenStreetMap surveyed geometry)" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata>
     <name>Boggy Creek Walk (Rummery Park to Minyon Falls)</name>
-    <desc>Connects the tranquil Rummery Park rainforest campground with the top of Minyon Falls along fern-draped Boggy Creek—rich in epiphytic orchids, giant tree ferns, and cool creek cascades.</desc>
+    <desc>Boggy Creek Walk (Rummery Park to Minyon Falls)</desc>
   </metadata>
   <trk>
     <name>Boggy Creek Walk (Rummery Park to Minyon Falls)</name>
     <trkseg>
-      <trkpt lat="-28.6009" lon="153.3742"></trkpt>
-      <trkpt lat="-28.6042" lon="153.3775"></trkpt>
-      <trkpt lat="-28.6085" lon="153.3808"></trkpt>
-      <trkpt lat="-28.6134" lon="153.3849"></trkpt>
+      <trkpt lat="-28.6116999" lon="153.3880576"></trkpt>
+      <trkpt lat="-28.6116379" lon="153.3877377"></trkpt>
+      <trkpt lat="-28.6115953" lon="153.3875445"></trkpt>
+      <trkpt lat="-28.6114302" lon="153.3872904"></trkpt>
+      <trkpt lat="-28.6113208" lon="153.3872269"></trkpt>
+      <trkpt lat="-28.6111385" lon="153.3871097"></trkpt>
+      <trkpt lat="-28.6110162" lon="153.3870681"></trkpt>
+      <trkpt lat="-28.6108253" lon="153.387051"></trkpt>
+      <trkpt lat="-28.610628" lon="153.3870999"></trkpt>
+      <trkpt lat="-28.6104635" lon="153.3871833"></trkpt>
+      <trkpt lat="-28.6103729" lon="153.387313"></trkpt>
+      <trkpt lat="-28.6102719" lon="153.3875134"></trkpt>
+      <trkpt lat="-28.6102466" lon="153.3876128"></trkpt>
+      <trkpt lat="-28.6102641" lon="153.3877471"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.5992646" lon="153.3781741"></trkpt>
+      <trkpt lat="-28.5994755" lon="153.3783258"></trkpt>
+      <trkpt lat="-28.5995846" lon="153.3784417"></trkpt>
+      <trkpt lat="-28.5997817" lon="153.3787668"></trkpt>
+      <trkpt lat="-28.6007175" lon="153.3795687"></trkpt>
+      <trkpt lat="-28.601112" lon="153.3799107"></trkpt>
+      <trkpt lat="-28.6013602" lon="153.3800081"></trkpt>
+      <trkpt lat="-28.6015197" lon="153.3802203"></trkpt>
+      <trkpt lat="-28.6018049" lon="153.3809759"></trkpt>
+      <trkpt lat="-28.601744" lon="153.3814028"></trkpt>
+      <trkpt lat="-28.6017484" lon="153.381786"></trkpt>
+      <trkpt lat="-28.6017319" lon="153.3823249"></trkpt>
+      <trkpt lat="-28.6018947" lon="153.3832831"></trkpt>
+      <trkpt lat="-28.6019414" lon="153.3840951"></trkpt>
+      <trkpt lat="-28.6022909" lon="153.3842987"></trkpt>
+      <trkpt lat="-28.6032526" lon="153.3842379"></trkpt>
+      <trkpt lat="-28.6036836" lon="153.3842598"></trkpt>
+      <trkpt lat="-28.6044023" lon="153.3846084"></trkpt>
+      <trkpt lat="-28.6047816" lon="153.3847401"></trkpt>
+      <trkpt lat="-28.6054197" lon="153.384761"></trkpt>
+      <trkpt lat="-28.6057049" lon="153.3848267"></trkpt>
+      <trkpt lat="-28.6059427" lon="153.3849407"></trkpt>
+      <trkpt lat="-28.6063672" lon="153.3850382"></trkpt>
+      <trkpt lat="-28.6065609" lon="153.3851298"></trkpt>
+      <trkpt lat="-28.6067343" lon="153.3852477"></trkpt>
+      <trkpt lat="-28.6068731" lon="153.3854252"></trkpt>
+      <trkpt lat="-28.6072337" lon="153.3853945"></trkpt>
+      <trkpt lat="-28.6076284" lon="153.3855045"></trkpt>
+      <trkpt lat="-28.6080391" lon="153.3857247"></trkpt>
+      <trkpt lat="-28.6085144" lon="153.3858348"></trkpt>
+      <trkpt lat="-28.6087721" lon="153.3859174"></trkpt>
+      <trkpt lat="-28.6088429" lon="153.3860531"></trkpt>
+      <trkpt lat="-28.6088161" lon="153.3862242"></trkpt>
+      <trkpt lat="-28.6086835" lon="153.3865229"></trkpt>
+      <trkpt lat="-28.6085734" lon="153.3868847"></trkpt>
+      <trkpt lat="-28.6085546" lon="153.3872018"></trkpt>
+      <trkpt lat="-28.6085839" lon="153.3873473"></trkpt>
+      <trkpt lat="-28.6086601" lon="153.3874939"></trkpt>
+      <trkpt lat="-28.608817" lon="153.3876879"></trkpt>
+      <trkpt lat="-28.6090057" lon="153.3877706"></trkpt>
+      <trkpt lat="-28.6095477" lon="153.3879347"></trkpt>
+      <trkpt lat="-28.6099192" lon="153.3879824"></trkpt>
+      <trkpt lat="-28.610113" lon="153.3879568"></trkpt>
+      <trkpt lat="-28.6102378" lon="153.3878684"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.6117193" lon="153.3881277"></trkpt>
+      <trkpt lat="-28.6116999" lon="153.3880576"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.6121083" lon="153.3887677"></trkpt>
+      <trkpt lat="-28.6120233" lon="153.3885984"></trkpt>
+      <trkpt lat="-28.6118741" lon="153.3883483"></trkpt>
+      <trkpt lat="-28.6117969" lon="153.3883019"></trkpt>
+      <trkpt lat="-28.6117193" lon="153.3881277"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.610253" lon="153.3878276"></trkpt>
+      <trkpt lat="-28.6102378" lon="153.3878684"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.6102641" lon="153.3877471"></trkpt>
+      <trkpt lat="-28.610253" lon="153.3878276"></trkpt>
     </trkseg>
   </trk>
 </gpx>

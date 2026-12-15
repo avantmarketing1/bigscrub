@@ -7,6 +7,7 @@ import { timingSafeEqual } from './lib/crypto';
 type WorkerBindings = Cloudflare.Env & {
   TURNSTILE_SECRET_KEY?: string;
   ADMIN_PASSWORD?: string;
+  ARCGIS_API_KEY?: string;
 };
 
 const app = new Hono<{ Bindings: WorkerBindings }>();
@@ -48,6 +49,22 @@ app.get('/media/*', async (c) => {
     headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
     return new Response(obj.body, { status: 200, headers });
   });
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// 1b. SAFE MAP CONFIG ENDPOINT (Exposes Referrer-Scoped ARCGIS_API_KEY)
+// ═══════════════════════════════════════════════════════════════════════
+app.get('/api/map-config', async (c) => {
+  return c.json(
+    {
+      arcgis_api_key: (c.env.ARCGIS_API_KEY || '').trim(),
+      sdk_version: '5.2',
+    },
+    200,
+    {
+      'Cache-Control': 'private, max-age=300',
+    }
+  );
 });
 
 // ═══════════════════════════════════════════════════════════════════════

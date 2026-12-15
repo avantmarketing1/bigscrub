@@ -1,16 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="bigscrub.com.au (OpenStreetMap surveyed geometry)" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata>
     <name>Protesters Falls Walking Track</name>
-    <desc>Follow the lush Bangalow Palm-lined gorge of Terania Creek to the base of Protesters Falls—commemorating the landmark 1979 conservation victory that saved NSW’s rainforests. Strictly no swimming to protect the Endangered Fleay’s Barred Frog.</desc>
+    <desc>Protesters Falls Walking Track</desc>
   </metadata>
   <trk>
     <name>Protesters Falls Walking Track</name>
     <trkseg>
-      <trkpt lat="-28.5697" lon="153.3069"></trkpt>
-      <trkpt lat="-28.5681" lon="153.3081"></trkpt>
-      <trkpt lat="-28.5665" lon="153.3095"></trkpt>
-      <trkpt lat="-28.5652" lon="153.3106"></trkpt>
+      <trkpt lat="-28.5702546" lon="153.3109642"></trkpt>
+      <trkpt lat="-28.5703773" lon="153.3114273"></trkpt>
+      <trkpt lat="-28.5707163" lon="153.3118209"></trkpt>
+      <trkpt lat="-28.5707983" lon="153.3119654"></trkpt>
+      <trkpt lat="-28.5708019" lon="153.3121099"></trkpt>
+      <trkpt lat="-28.5707561" lon="153.3123131"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.5707561" lon="153.3123131"></trkpt>
+      <trkpt lat="-28.5707506" lon="153.3123366"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.5707955" lon="153.3134644"></trkpt>
+      <trkpt lat="-28.5707882" lon="153.3135784"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.5707506" lon="153.3123366"></trkpt>
+      <trkpt lat="-28.5707717" lon="153.3125015"></trkpt>
+      <trkpt lat="-28.5707505" lon="153.3126665"></trkpt>
+      <trkpt lat="-28.5708106" lon="153.3128636"></trkpt>
+      <trkpt lat="-28.5707681" lon="153.3131667"></trkpt>
+      <trkpt lat="-28.5707955" lon="153.3134644"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.5707882" lon="153.3135784"></trkpt>
+      <trkpt lat="-28.5706515" lon="153.3137997"></trkpt>
+      <trkpt lat="-28.5706162" lon="153.3139137"></trkpt>
+      <trkpt lat="-28.5705302" lon="153.3140156"></trkpt>
+      <trkpt lat="-28.5704454" lon="153.3144287"></trkpt>
+      <trkpt lat="-28.5704602" lon="153.3147514"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.5698845" lon="153.3098541"></trkpt>
+      <trkpt lat="-28.569919" lon="153.3099528"></trkpt>
+      <trkpt lat="-28.5700508" lon="153.3101193"></trkpt>
+      <trkpt lat="-28.5702254" lon="153.3103867"></trkpt>
+      <trkpt lat="-28.5701675" lon="153.3106078"></trkpt>
+      <trkpt lat="-28.570237" lon="153.3108285"></trkpt>
+      <trkpt lat="-28.5702546" lon="153.3109642"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.5698725" lon="153.3098036"></trkpt>
+      <trkpt lat="-28.5698845" lon="153.3098541"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.5690888" lon="153.3104939"></trkpt>
+      <trkpt lat="-28.5691439" lon="153.3108087"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.5691439" lon="153.3108087"></trkpt>
+      <trkpt lat="-28.5691321" lon="153.3109093"></trkpt>
+      <trkpt lat="-28.5691027" lon="153.3109629"></trkpt>
     </trkseg>
   </trk>
 </gpx>

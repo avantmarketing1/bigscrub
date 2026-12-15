@@ -1,17 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="bigscrub.com.au (OpenStreetMap surveyed geometry)" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata>
     <name>Rotary Park Subtropical Rainforest Loop</name>
-    <desc>An easy urban rainforest loop just minutes from central Lismore—passing giant Moreton Bay Figs, native palms, and seasonal Grey-headed Flying-Fox roosts.</desc>
+    <desc>Rotary Park Subtropical Rainforest Loop</desc>
   </metadata>
   <trk>
     <name>Rotary Park Subtropical Rainforest Loop</name>
     <trkseg>
-      <trkpt lat="-28.8148" lon="153.2932"></trkpt>
-      <trkpt lat="-28.8141" lon="153.2945"></trkpt>
-      <trkpt lat="-28.8152" lon="153.2956"></trkpt>
-      <trkpt lat="-28.8161" lon="153.2941"></trkpt>
-      <trkpt lat="-28.8148" lon="153.2932"></trkpt>
+      <trkpt lat="-28.8088644" lon="153.2973936"></trkpt>
+      <trkpt lat="-28.8089113" lon="153.2973416"></trkpt>
+      <trkpt lat="-28.8089113" lon="153.2971056"></trkpt>
+      <trkpt lat="-28.8088549" lon="153.2967708"></trkpt>
+      <trkpt lat="-28.8088173" lon="153.2965563"></trkpt>
+      <trkpt lat="-28.8088624" lon="153.2963159"></trkpt>
+      <trkpt lat="-28.8088662" lon="153.2960713"></trkpt>
+      <trkpt lat="-28.8089038" lon="153.2958482"></trkpt>
+      <trkpt lat="-28.8088587" lon="153.295655"></trkpt>
+      <trkpt lat="-28.8088662" lon="153.2954233"></trkpt>
+      <trkpt lat="-28.8089226" lon="153.2951615"></trkpt>
+      <trkpt lat="-28.8089711" lon="153.2951133"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.8101297" lon="153.2930307"></trkpt>
+      <trkpt lat="-28.8102513" lon="153.2927584"></trkpt>
+      <trkpt lat="-28.8102897" lon="153.292675"></trkpt>
+      <trkpt lat="-28.8104721" lon="153.2922781"></trkpt>
+      <trkpt lat="-28.810595" lon="153.2918151"></trkpt>
+      <trkpt lat="-28.8110208" lon="153.2902112"></trkpt>
+      <trkpt lat="-28.8109398" lon="153.2901242"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.8090937" lon="153.292823"></trkpt>
+      <trkpt lat="-28.8089889" lon="153.2931434"></trkpt>
+      <trkpt lat="-28.8088455" lon="153.2935818"></trkpt>
+      <trkpt lat="-28.8087241" lon="153.2939528"></trkpt>
+      <trkpt lat="-28.8086054" lon="153.2943156"></trkpt>
+      <trkpt lat="-28.8085701" lon="153.2944169"></trkpt>
+      <trkpt lat="-28.8085014" lon="153.2946294"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.8112642" lon="153.2930629"></trkpt>
+      <trkpt lat="-28.8112225" lon="153.293071"></trkpt>
+      <trkpt lat="-28.8111862" lon="153.293078"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.8097757" lon="153.2933481"></trkpt>
+      <trkpt lat="-28.810445" lon="153.29322"></trkpt>
+      <trkpt lat="-28.8111862" lon="153.293078"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.8097757" lon="153.2933481"></trkpt>
+      <trkpt lat="-28.8097418" lon="153.2933538"></trkpt>
+      <trkpt lat="-28.8097061" lon="153.2933597"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.8092573" lon="153.2934384"></trkpt>
+      <trkpt lat="-28.8097061" lon="153.2933597"></trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="-28.8118808" lon="153.2929435"></trkpt>
+      <trkpt lat="-28.8112642" lon="153.2930629"></trkpt>
     </trkseg>
   </trk>
 </gpx>
