@@ -229,12 +229,13 @@ async function downloadAndOptimize(slug: string, imageUrl: string): Promise<{
 }
 
 async function uploadToR2(key: string, filePath: string): Promise<boolean> {
-  const wranglerBin = path.join(ROOT, 'node_modules', '.bin', process.platform === 'win32' ? 'wrangler.cmd' : 'wrangler');
+  const wranglerJs = path.join(ROOT, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       await execFileAsync(
-        wranglerBin,
+        process.execPath,
         [
+          wranglerJs,
           'r2',
           'object',
           'put',
@@ -244,14 +245,17 @@ async function uploadToR2(key: string, filePath: string): Promise<boolean> {
           '--content-type',
           'image/webp',
           '--cache-control',
-          'public, max-age=31536000, immutable',
+          'public,max-age=31536000,immutable',
           '--remote',
         ],
-        { cwd: ROOT, shell: process.platform === 'win32', maxBuffer: 2 * 1024 * 1024 }
+        { cwd: ROOT, maxBuffer: 2 * 1024 * 1024 }
       );
       return true;
-    } catch {
-      await sleep(1000);
+    } catch (err: any) {
+      if (attempt === 1) {
+        console.error(`   ❌ Failed R2 upload ${key}:`, err?.stderr?.slice?.(0, 160) || err?.message);
+      }
+      await sleep(800);
     }
   }
   return false;

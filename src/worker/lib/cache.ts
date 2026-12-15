@@ -19,11 +19,10 @@ export async function withEdgeCache(
 
   const fresh = await compute();
   if (fresh.ok && fresh.status === 200) {
-    const toStore = new Response(fresh.clone().body, fresh);
+    const toStore = new Response(fresh.body, fresh);
     toStore.headers.set('Cache-Control', `public, max-age=${Math.min(ttlSeconds, 300)}, s-maxage=${ttlSeconds}`);
     toStore.headers.set('X-BigScrub-Cache', 'MISS');
-    // Caller can pass waitUntil, or we fire-and-forget safely via await when small
-    await cache.put(cacheKey, toStore);
+    await cache.put(cacheKey, toStore.clone());
     return toStore;
   }
   return fresh;
