@@ -1,0 +1,36 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "boggy-creek-walk-rummery-park",
+        "name": "Boggy Creek Walk (Rummery Park to Minyon Falls)",
+        "distance_km": 4.2,
+        "grade": "Grade 3",
+        "remnant_slug": "minyon-falls-nightcap"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.3742,
+            -28.6009
+          ],
+          [
+            153.3775,
+            -28.6042
+          ],
+          [
+            153.3808,
+            -28.6085
+          ],
+          [
+            153.3849,
+            -28.6134
+          ]
+        ]
+      }
+    }
+  ]
+}

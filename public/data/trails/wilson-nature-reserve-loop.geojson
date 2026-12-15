@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "wilson-nature-reserve-loop",
+        "name": "Wilson Nature Reserve Bushland Loop",
+        "distance_km": 1.5,
+        "grade": "Grade 2",
+        "remnant_slug": "wilson-nature-reserve"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.2974,
+            -28.8214
+          ],
+          [
+            153.2994,
+            -28.8206
+          ],
+          [
+            153.3012,
+            -28.8221
+          ],
+          [
+            153.2991,
+            -28.8235
+          ],
+          [
+            153.2974,
+            -28.8214
+          ]
+        ]
+      }
+    }
+  ]
+}

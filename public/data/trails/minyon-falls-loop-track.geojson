@@ -1,0 +1,48 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "minyon-falls-loop-track",
+        "name": "Minyon Falls Loop Track",
+        "distance_km": 7.5,
+        "grade": "Grade 4",
+        "remnant_slug": "minyon-falls-nightcap"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.3849,
+            -28.6134
+          ],
+          [
+            153.3882,
+            -28.6165
+          ],
+          [
+            153.3911,
+            -28.6214
+          ],
+          [
+            153.3878,
+            -28.6251
+          ],
+          [
+            153.3842,
+            -28.6208
+          ],
+          [
+            153.3834,
+            -28.6159
+          ],
+          [
+            153.3849,
+            -28.6134
+          ]
+        ]
+      }
+    }
+  ]
+}

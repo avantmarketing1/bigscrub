@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConversionBanner from '../components/ConversionBanner.astro';
+import { getCatalog } from '../lib/catalog';
+
+const catalog = getCatalog();
+const threatened = catalog.species
+  .filter((s) => ['Critically Endangered', 'Endangered', 'Vulnerable'].includes(s.nsw_status))
+  .slice(0, 9);
+---
+
+<BaseLayout
+  title="Ecological Importance of the Big Scrub Rainforest · Why <1% Matters"
+  description="Why the Big Scrub's surviving <1% remnants are listed as a Critically Endangered Ecological Community—harbouring 100+ threatened species, Gondwanan genetics, and vital water catchments."
+  canonicalPath="/importance"
+>
+  <section class="bg-canopy-950 text-mist-50 py-16 sm:py-20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Critically Endangered Ecological Community</p>
+      <h1 class="mt-3 font-serif text-4xl sm:text-5xl font-bold text-white leading-tight">
+        Why Every Surviving Patch of the Big Scrub Matters
+      </h1>
+      <p class="mt-5 text-base sm:text-lg text-mist-100/80 leading-relaxed">
+        Despite losing over 99% of its original footprint, the Big Scrub remains one of the most biologically dense terrestrial
+        ecosystems in New South Wales—and an irreplaceable genetic ark for Australia’s subtropical biodiversity.
+      </p>
+    </div>
+  </section>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-14">
+    <!-- Four Ecological Pillars -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="rounded-2xl bg-white border border-mist-200 p-7">
+        <span class="text-xs font-mono font-bold uppercase text-basalt-700">01 · Extraordinary Biodiversity</span>
+        <h2 class="mt-2 font-serif text-2xl font-bold text-canopy-900">Over 400 Plants &amp; 100+ Threatened Species</h2>
+        <p class="mt-3 text-sm text-ink-700 leading-relaxed">
+          The remaining fragments sustain over 400 native vascular plant species (including 38+ threatened flora) and at least
+          61 threatened vertebrate animals—from the <strong>Wompoo Fruit-Dove</strong> and <strong>Albert’s Lyrebird</strong>{' '}
+          to <strong>Fleay’s Barred Frog</strong> and the <strong>Richmond Birdwing Butterfly</strong>.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-white border border-mist-200 p-7">
+        <span class="text-xs font-mono font-bold uppercase text-basalt-700">02 · Global Agricultural Genetics</span>
+        <h2 class="mt-2 font-serif text-2xl font-bold text-canopy-900">Wild Ancestors of the World’s Macadamia</h2>
+        <p class="mt-3 text-sm text-ink-700 leading-relaxed">
+          Wild populations of <a href="/species/macadamia-tetraphylla" class="text-canopy-700 font-semibold underline"><em>Macadamia tetraphylla</em></a>{' '}
+          and <a href="/species/davidsonia-jerseyana" class="text-canopy-700 font-semibold underline"><em>Davidsonia jerseyana</em></a>{' '}
+          surviving in Big Scrub remnants carry disease-resistance and climate-adaptation genes vital to global food security.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-white border border-mist-200 p-7">
+        <span class="text-xs font-mono font-bold uppercase text-basalt-700">03 · Keystone Mobile Linkers</span>
+        <h2 class="mt-2 font-serif text-2xl font-bold text-canopy-900">Flying-Foxes &amp; Rainforest Pigeons</h2>
+        <p class="mt-3 text-sm text-ink-700 leading-relaxed">
+          When forests fragment into isolated islands, trees suffer severe inbreeding. <strong>Grey-headed Flying-Foxes</strong>,{' '}
+          <strong>Topknot Pigeons</strong>, and <strong>Wompoo Fruit-Doves</strong> act as living bridges—carrying pollen and
+          intact rainforest seeds tens of kilometres across cleared farmland to reconnect isolated remnants.
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-white border border-mist-200 p-7">
+        <span class="text-xs font-mono font-bold uppercase text-basalt-700">04 · Flood Resilience &amp; Clean Water</span>
+        <h2 class="mt-2 font-serif text-2xl font-bold text-canopy-900">Protecting Wilsons &amp; Richmond Catchments</h2>
+        <p class="mt-3 text-sm text-ink-700 leading-relaxed">
+          Multi-layered rainforest canopies intercept intense Northern Rivers summer downpours, while deep root webs of{' '}
+          <strong>Weeping Lilly Pilly</strong>, <strong>Watergum</strong>, and <strong>Lomandra hystrix</strong> armour
+          creek banks, cool waterways for Platypus, and reduce downstream sediment loads toward Lismore and Ballina.
+        </p>
+      </div>
+    </div>
+
+    <!-- Threatened Species Spotlight -->
+    <section>
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-rose-700">Conservation Priority</p>
+          <h2 class="mt-1 font-serif text-3xl font-bold text-canopy-900">Threatened Species Relying on the Big Scrub</h2>
+        </div>
+        <a href="/species" class="text-sm font-semibold text-canopy-700 hover:underline">Filter all threatened species &rarr;</a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {threatened.map((sp) => (
+          <a href={`/species/${sp.slug}`} class="rounded-xl bg-white border border-mist-200 p-4 hover:border-canopy-600/50 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900">{sp.nsw_status}</span>
+              <span class="text-[11px] font-mono text-ink-500">{sp.family}</span>
+            </div>
+            <h3 class="mt-2 font-serif text-lg font-bold text-canopy-900">{sp.common_name}</h3>
+            <p class="text-xs italic text-ink-500">{sp.scientific_name}</p>
+            <p class="mt-2 text-xs text-ink-700 line-clamp-2">{sp.summary}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Primary Threats -->
+    <section class="rounded-2xl bg-mist-100 border border-mist-200 p-7 sm:p-9">
+      <h2 class="font-serif text-2xl sm:text-3xl font-bold text-canopy-900">The 4 Greatest Modern Threats</h2>
+      <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5 text-sm text-ink-700">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-canopy-900">1. Invasive Smothering Vines &amp; Woody Weeds</h3>
+          <p class="mt-1 leading-relaxed">
+            Madeira Vine, Cat’s Claw Creeper, Lantana, Privet, and Camphor Laurel choke remnant edges and pull down old-growth
+            canopies unless actively managed. <a href="/regeneration/weeds" class="text-canopy-700 font-semibold underline">Read our Weed Control Guide &rarr;</a>
+          </p>
+        </div>
+        <div>
+          <h3 class="font-serif text-lg font-bold text-canopy-900">2. Myrtle Rust (<em>Austropuccinia psidii</em>)</h3>
+          <p class="mt-1 leading-relaxed">
+            This introduced fungal pathogen devastates soft new shoots and fruit of native Myrtaceae—pushing rainforest icons
+            like <em>Rhodamnia rubescens</em> and <em>Rhodomyrtus psidioides</em> to the brink of extinction.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-serif text-lg font-bold text-canopy-900">3. Genetic Isolation &amp; Edge Effects</h3>
+          <p class="mt-1 leading-relaxed">
+            Most surviving patches are smaller than 10 hectares, exposing shaded interiors to hot drying winds and reducing
+            cross-pollination between unrelated parent trees.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-serif text-lg font-bold text-canopy-900">4. Feral Predators &amp; Domestic Pets</h3>
+          <p class="mt-1 leading-relaxed">
+            Foxes, feral cats, and unrestrained dogs severely impact ground-dwelling rainforest specialists including
+            Albert’s Lyrebirds, Long-nosed Potoroos, Red-legged Pademelons, and Koalas.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <ConversionBanner variant="canopy" source="importance-bottom" />
+  </div>
+</BaseLayout>

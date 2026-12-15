@@ -1,0 +1,44 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "big-scrub-loop-track-whian-whian",
+        "name": "Big Scrub Loop Track (Whian Whian / Nightcap)",
+        "distance_km": 6,
+        "grade": "Grade 3",
+        "remnant_slug": "andrew-johnston-big-scrub-nature-reserve"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.3568,
+            -28.6225
+          ],
+          [
+            153.3545,
+            -28.6188
+          ],
+          [
+            153.3502,
+            -28.6152
+          ],
+          [
+            153.3468,
+            -28.6185
+          ],
+          [
+            153.3509,
+            -28.6231
+          ],
+          [
+            153.3568,
+            -28.6225
+          ]
+        ]
+      }
+    }
+  ]
+}

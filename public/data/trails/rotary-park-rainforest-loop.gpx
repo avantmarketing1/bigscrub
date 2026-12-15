@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Rotary Park Subtropical Rainforest Loop</name>
+    <desc>An easy urban rainforest loop just minutes from central Lismore—passing giant Moreton Bay Figs, native palms, and seasonal Grey-headed Flying-Fox roosts.</desc>
+  </metadata>
+  <trk>
+    <name>Rotary Park Subtropical Rainforest Loop</name>
+    <trkseg>
+      <trkpt lat="-28.8148" lon="153.2932"></trkpt>
+      <trkpt lat="-28.8141" lon="153.2945"></trkpt>
+      <trkpt lat="-28.8152" lon="153.2956"></trkpt>
+      <trkpt lat="-28.8161" lon="153.2941"></trkpt>
+      <trkpt lat="-28.8148" lon="153.2932"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

@@ -1,0 +1,48 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "rocky-creek-dam-waterlily-platypus-loop",
+        "name": "Waterlily & Platypus Rainforest Circuit",
+        "distance_km": 4.5,
+        "grade": "Grade 2",
+        "remnant_slug": "rocky-creek-dam"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.3444,
+            -28.6378
+          ],
+          [
+            153.3422,
+            -28.6352
+          ],
+          [
+            153.3396,
+            -28.6328
+          ],
+          [
+            153.3418,
+            -28.6305
+          ],
+          [
+            153.3454,
+            -28.6331
+          ],
+          [
+            153.3465,
+            -28.6362
+          ],
+          [
+            153.3444,
+            -28.6378
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Mount Matheson &amp; Historic Nightcap Track Loop</name>
+    <desc>Follows a historic 19th-century postal route along the Nightcap Range through towering wet sclerophyll and subtropical rainforest—offering dramatic escarpment views across the historic Big Scrub plateau toward Byron Bay.</desc>
+  </metadata>
+  <trk>
+    <name>Mount Matheson &amp; Historic Nightcap Track Loop</name>
+    <trkseg>
+      <trkpt lat="-28.5678" lon="153.3324"></trkpt>
+      <trkpt lat="-28.5655" lon="153.3358"></trkpt>
+      <trkpt lat="-28.5682" lon="153.3391"></trkpt>
+      <trkpt lat="-28.5712" lon="153.3365"></trkpt>
+      <trkpt lat="-28.5678" lon="153.3324"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

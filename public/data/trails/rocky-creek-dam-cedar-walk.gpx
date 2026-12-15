@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Rocky Creek Dam Cedar Walk</name>
+    <desc>A gorgeous subtropical rainforest circuit winding from the Rocky Creek Dam picnic lawns past stately Red Cedars, Bangalow Palm groves, and vine-draped gullies overlooking the dam’s mirror-like waters.</desc>
+  </metadata>
+  <trk>
+    <name>Rocky Creek Dam Cedar Walk</name>
+    <trkseg>
+      <trkpt lat="-28.6378" lon="153.3444"></trkpt>
+      <trkpt lat="-28.6365" lon="153.3458"></trkpt>
+      <trkpt lat="-28.6358" lon="153.3474"></trkpt>
+      <trkpt lat="-28.6374" lon="153.3481"></trkpt>
+      <trkpt lat="-28.6386" lon="153.3461"></trkpt>
+      <trkpt lat="-28.6378" lon="153.3444"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

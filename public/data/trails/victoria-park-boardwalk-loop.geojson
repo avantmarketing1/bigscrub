@@ -1,0 +1,44 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "victoria-park-boardwalk-loop",
+        "name": "Victoria Park Big Scrub Boardwalk",
+        "distance_km": 0.35,
+        "grade": "Grade 1",
+        "remnant_slug": "victoria-park-nature-reserve"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.4117,
+            -28.9022
+          ],
+          [
+            153.4123,
+            -28.9019
+          ],
+          [
+            153.4129,
+            -28.9024
+          ],
+          [
+            153.4125,
+            -28.9031
+          ],
+          [
+            153.4118,
+            -28.9029
+          ],
+          [
+            153.4117,
+            -28.9022
+          ]
+        ]
+      }
+    }
+  ]
+}

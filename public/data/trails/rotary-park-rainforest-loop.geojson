@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "rotary-park-rainforest-loop",
+        "name": "Rotary Park Subtropical Rainforest Loop",
+        "distance_km": 0.9,
+        "grade": "Grade 1",
+        "remnant_slug": "rotary-park-lismore"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.2932,
+            -28.8148
+          ],
+          [
+            153.2945,
+            -28.8141
+          ],
+          [
+            153.2956,
+            -28.8152
+          ],
+          [
+            153.2941,
+            -28.8161
+          ],
+          [
+            153.2932,
+            -28.8148
+          ]
+        ]
+      }
+    }
+  ]
+}

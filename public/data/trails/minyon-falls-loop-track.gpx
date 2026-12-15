@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Minyon Falls Loop Track</name>
+    <desc>The premier full-experience hike of the Northern Rivers hinterland. Descend from the 100-metre Minyon Falls rim down rocky switchbacks into a primeval palm rainforest gorge, stand in the cool mist at the waterfall base, and climb back out through dry eucalypt and rainforest transitions.</desc>
+  </metadata>
+  <trk>
+    <name>Minyon Falls Loop Track</name>
+    <trkseg>
+      <trkpt lat="-28.6134" lon="153.3849"></trkpt>
+      <trkpt lat="-28.6165" lon="153.3882"></trkpt>
+      <trkpt lat="-28.6214" lon="153.3911"></trkpt>
+      <trkpt lat="-28.6251" lon="153.3878"></trkpt>
+      <trkpt lat="-28.6208" lon="153.3842"></trkpt>
+      <trkpt lat="-28.6159" lon="153.3834"></trkpt>
+      <trkpt lat="-28.6134" lon="153.3849"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

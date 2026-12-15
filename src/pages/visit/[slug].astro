@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BigScrubMap from '../../components/BigScrubMap';
+import ConversionBanner from '../../components/ConversionBanner.astro';
+import { getCatalog, renderSimpleMarkdown, speciesThumbUrl } from '../../lib/catalog';
+import type { RemnantRecord } from '../../data/types';
+
+export function getStaticPaths() {
+  const catalog = getCatalog();
+  return catalog.remnants.map((remnant) => ({
+    params: { slug: remnant.slug },
+    props: { remnant },
+  }));
+}
+
+const { remnant } = Astro.props as { remnant: RemnantRecord };
+const catalog = getCatalog();
+const trailsHere = catalog.trails.filter((t) => t.remnant_slug === remnant.slug);
+const speciesHere = remnant.featured_species_slugs
+  .map((slug) => catalog.species.find((s) => s.slug === slug))
+  .filter((s): s is NonNullable<typeof s> => Boolean(s));
+
+const placeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristAttraction',
+  name: remnant.name,
+  description: remnant.summary,
+  url: `https://bigscrub.com.au/visit/${remnant.slug}`,
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: remnant.lat,
+    longitude: remnant.lng,
+  },
+  isAccessibleForFree: true,
+};
+---
+
+<BaseLayout
+  title={`${remnant.name} Visitor Guide · Big Scrub Rainforest NSW`}
+  description={remnant.summary}
+  canonicalPath={`/visit/${remnant.slug}`}
+  leaflet={true}
+  jsonLd={placeSchema}
+>
+  <section class="bg-canopy-950 text-mist-50 py-14">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <a href="/visit" class="text-xs font-semibold text-fern-400 hover:underline">&larr; All Big Scrub Remnants &amp; Visitor Guides</a>
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+        <span class={`px-2.5 py-0.5 rounded-full font-semibold ${remnant.public_access === 'open' ? 'bg-fern-500/20 text-fern-400 border border-fern-500/40' : 'bg-amber-400/20 text-amber-200 border border-amber-400/40'}`}>
+          {remnant.public_access === 'open' ? 'Open to Visitors' : 'Protected Scientific Sanctuary'}
+        </span>
+        <span class="font-mono text-mist-100/70">{remnant.area_ha} ha · {remnant.suburb} ({remnant.lga})</span>
+      </div>
+      <h1 class="mt-3 font-serif text-4xl sm:text-5xl font-bold text-white">{remnant.name}</h1>
+      <p class="mt-4 text-base text-mist-100/80 leading-relaxed max-w-3xl">{remnant.summary}</p>
+    </div>
+  </section>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-8 prose-rainforest" set:html={renderSimpleMarkdown(remnant.visitor_guide_md)} />
+
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="rounded-2xl bg-white border border-mist-200 p-5 space-y-3 text-sm">
+          <h2 class="font-serif text-lg font-bold text-canopy-900">Quick Visitor Facts</h2>
+          <div>
+            <p class="text-xs uppercase tracking-wider text-ink-500 font-semibold">Managing Agency</p>
+            <p class="text-ink-900 font-medium">{remnant.managing_agency}</p>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wider text-ink-500 font-semibold">Best Time to Visit</p>
+            <p class="text-ink-700 text-xs leading-relaxed">{remnant.best_seasons}</p>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wider text-ink-500 font-semibold mb-1.5">Facilities</p>
+            <div class="flex flex-wrap gap-1.5">
+              {remnant.facilities.map((f) => (
+                <span class="px-2.5 py-1 rounded-lg bg-mist-100 text-xs font-medium text-canopy-900">{f}</span>
+              ))}
+            </div>
+          </div>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${remnant.lat},${remnant.lng}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block text-center mt-3 py-2.5 rounded-xl bg-canopy-800 hover:bg-canopy-900 text-white text-xs font-bold"
+          >
+            Open Directions in Google Maps &rarr;
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Focused Interactive Map -->
+    <section>
+      <h2 class="font-serif text-2xl font-bold text-canopy-900 mb-4">Location &amp; Trailhead Map</h2>
+      <BigScrubMap
+        client:visible
+        remnants={catalog.remnants}
+        trails={catalog.trails}
+        focusRemnantSlug={remnant.slug}
+        heightClass="h-[380px]"
+      />
+    </section>
+
+    {trailsHere.length > 0 && (
+      <section>
+        <h2 class="font-serif text-2xl font-bold text-canopy-900 mb-4">Hiking Trails at {remnant.name}</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {trailsHere.map((tr) => (
+            <a href={`/trails/${tr.slug}`} class="rounded-2xl bg-white border border-mist-200 p-5 hover:border-canopy-600/50 transition-colors">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-canopy-800">{tr.grade}</span>
+                <span class="font-mono text-ink-500">{tr.distance_km} km · {tr.duration_min} min</span>
+              </div>
+              <h3 class="mt-2 font-serif text-xl font-bold text-canopy-900">{tr.name}</h3>
+              <p class="mt-2 text-xs text-ink-700 leading-relaxed">{tr.description_md}</p>
+              <span class="inline-block mt-3 text-xs font-semibold text-canopy-700">Open trail guide &amp; GPX &rarr;</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {speciesHere.length > 0 && (
+      <section>
+        <h2 class="font-serif text-2xl font-bold text-canopy-900 mb-4">Signature Native Species to Spot Here</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {speciesHere.map((sp) => {
+            const thumb = speciesThumbUrl(sp);
+            return (
+              <a href={`/species/${sp.slug}`} class="flex items-center gap-3 rounded-xl bg-white border border-mist-200 p-3 hover:border-canopy-600/50 transition-colors">
+                {thumb ? (
+                  <img src={thumb} alt={sp.common_name} loading="lazy" class="w-16 h-16 rounded-lg object-cover shrink-0 bg-canopy-950" />
+                ) : (
+                  <div class="w-16 h-16 rounded-lg bg-canopy-900 text-mist-100 flex items-center justify-center text-[10px] font-serif italic p-1 text-center shrink-0">
+                    {sp.common_name}
+                  </div>
+                )}
+                <div class="min-w-0">
+                  <p class="font-serif font-bold text-canopy-900 truncate">{sp.common_name}</p>
+                  <p class="text-xs italic text-ink-500 truncate">{sp.scientific_name}</p>
+                  <p class="text-[11px] font-semibold text-canopy-700 mt-1">{sp.nsw_status}</p>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    )}
+
+    <ConversionBanner variant="shop-macadamia" source={`remnant-${remnant.slug}`} />
+  </div>
+</BaseLayout>

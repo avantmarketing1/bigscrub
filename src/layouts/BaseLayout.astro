@@ -1,0 +1,279 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  leaflet?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogImage = 'https://bigscrub.com.au/og-bigscrub.svg',
+  jsonLd,
+  leaflet = false,
+} = Astro.props;
+
+const canonicalUrl = `https://bigscrub.com.au${canonicalPath === '/' ? '' : canonicalPath.replace(/\/$/, '')}`;
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/history', label: 'History' },
+  { href: '/importance', label: 'Importance' },
+  { href: '/maps', label: 'Maps' },
+  { href: '/visit', label: 'Visitor Guides' },
+  { href: '/trails', label: 'Hiking Trails' },
+  { href: '/regeneration', label: 'Regeneration' },
+  { href: '/species', label: 'Species Database' },
+];
+
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#122b22" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="The Big Scrub Rainforest · NSW" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {leaflet && (
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+      />
+    )}
+
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+
+  <body class="min-h-screen flex flex-col bg-mist-50 text-ink-900">
+    <!-- Top Cultural & Ecosystem Ribbon -->
+    <div class="bg-canopy-950 text-mist-100/85 text-xs border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+        <p class="truncate">
+          <span class="text-fern-400 font-semibold">Bundjalung Country</span> · North-East NSW Lowland Subtropical Rainforest Showcase
+        </p>
+        <div class="flex items-center gap-4 shrink-0">
+          <a href="/sightings" class="hover:text-white transition-colors">Log a Sighting</a>
+          <a
+            href="/go/canopy-regen?from=top-bar"
+            class="text-fern-400 hover:text-emerald-300 font-semibold transition-colors"
+            rel="noopener"
+          >
+            Free Property Regen Planner &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Sticky Header -->
+    <header class="sticky top-0 z-40 bg-mist-50/92 backdrop-blur-md border-b border-mist-200/90">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-2.5 group shrink-0">
+          <span class="w-9 h-9 rounded-xl bg-canopy-900 text-mist-50 flex items-center justify-center shadow-sm group-hover:bg-canopy-800 transition-colors">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+            </svg>
+          </span>
+          <div>
+            <span class="block font-serif font-bold text-lg leading-none text-canopy-900">The Big Scrub</span>
+            <span class="block text-[11px] uppercase tracking-widest text-ink-500 mt-0.5">Rainforest · NSW</span>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Primary">
+          {navLinks.map((link) => {
+            const active = currentPath === link.href || (link.href !== '/' && currentPath.startsWith(link.href));
+            return (
+              <a
+                href={link.href}
+                class:list={[
+                  'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                  active
+                    ? 'bg-canopy-900 text-mist-50'
+                    : 'text-ink-700 hover:bg-mist-100 hover:text-canopy-900',
+                ]}
+              >
+                {link.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <a
+            href="/go/canopy-regen?from=header-cta"
+            rel="noopener"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-canopy-700 hover:bg-canopy-800 text-white text-sm font-semibold shadow-sm transition-colors"
+          >
+            Plan Your Land
+          </a>
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Toggle Menu"
+            aria-expanded="false"
+            class="lg:hidden p-2 rounded-lg border border-mist-200 text-canopy-900 hover:bg-mist-100"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Drawer -->
+      <div id="mobile-menu" class="hidden lg:hidden border-t border-mist-200 bg-mist-50 px-4 py-3 space-y-1">
+        {navLinks.map((link) => (
+          <a
+            href={link.href}
+            class="block px-3 py-2.5 rounded-lg text-sm font-medium text-ink-900 hover:bg-mist-100"
+          >
+            {link.label}
+          </a>
+        ))}
+        <a
+          href="/sightings"
+          class="block px-3 py-2.5 rounded-lg text-sm font-medium text-ink-700 hover:bg-mist-100"
+        >
+          Community Sightings
+        </a>
+        <a
+          href="/go/canopy-regen?from=mobile-menu"
+          rel="noopener"
+          class="block mt-2 text-center px-4 py-2.5 rounded-lg bg-canopy-700 text-white text-sm font-semibold"
+        >
+          Free Big Scrub Regen Planner (Canopy)
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Footer with Clear Ecosystem Attribution -->
+    <footer class="bg-canopy-950 text-mist-100 border-t border-white/10 mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div>
+          <p class="font-serif text-xl font-bold text-white">The Big Scrub Rainforest</p>
+          <p class="mt-3 text-sm text-mist-100/75 leading-relaxed">
+            An independent public showcase, biodiversity archive, and regeneration hub dedicated to the Critically
+            Endangered lowland subtropical rainforest of North-East NSW.
+          </p>
+          <p class="mt-4 text-xs text-mist-100/60 leading-relaxed">
+            We acknowledge the Traditional Custodians of the Bundjalung Nation—Widjabul Wia-bal, Arakwal, Minjungbal,
+            and Nyangbal peoples—and pay respect to Elders past, present, and emerging.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-serif text-base font-semibold text-white mb-3">Explore the Big Scrub</h3>
+          <ul class="space-y-2 text-sm text-mist-100/75">
+            <li><a href="/history" class="hover:text-white transition-colors">History &amp; Gondwanan Origins</a></li>
+            <li><a href="/importance" class="hover:text-white transition-colors">Ecological Importance (&lt;1% Left)</a></li>
+            <li><a href="/maps" class="hover:text-white transition-colors">Interactive Historic &amp; Remnant Maps</a></li>
+            <li><a href="/visit" class="hover:text-white transition-colors">Visitor Guides &amp; Nature Reserves</a></li>
+            <li><a href="/trails" class="hover:text-white transition-colors">Hiking Trails &amp; GPX Tracks</a></li>
+            <li><a href="/species" class="hover:text-white transition-colors">Complete Native Species Database</a></li>
+            <li><a href="/sightings" class="hover:text-white transition-colors">Community Field Sightings</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-serif text-base font-semibold text-white mb-3">Regenerate &amp; Plan</h3>
+          <ul class="space-y-2 text-sm text-mist-100/75">
+            <li><a href="/regeneration" class="hover:text-white transition-colors">Big Scrub Regen Advice &amp; Matcher</a></li>
+            <li><a href="/regeneration/weeds" class="hover:text-white transition-colors">Camphor, Lantana &amp; Weed Control</a></li>
+            <li><a href="/regeneration/vmp-and-grants" class="hover:text-white transition-colors">Council VMPs &amp; Northern Rivers Grants</a></li>
+            <li>
+              <a href="/go/canopy-regen?from=footer" rel="noopener" class="text-fern-400 hover:text-emerald-300 font-medium">
+                Launch Canopy Regen Planner (Free) &rarr;
+              </a>
+            </li>
+            <li>
+              <a href="/go/consulting-vmp?from=footer" rel="noopener" class="hover:text-white transition-colors">
+                Lismore VMP &amp; Koala Consulting
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-serif text-base font-semibold text-white mb-3">Built by Field to Forest Farm</h3>
+          <p class="text-sm text-mist-100/75 leading-relaxed">
+            Published &amp; maintained in Koonorigan (Northern Rivers NSW) by <strong>Field to Forest Farm</strong>—active
+            Big Scrub land stewards, environmental consultants, and small-batch growers.
+          </p>
+          <div class="mt-4 flex flex-col gap-2 text-sm">
+            <a href="/go/canopy?from=footer-brand" rel="noopener" class="text-fern-400 hover:text-emerald-300 font-medium">
+              Canopy 2D/3D Farm App &rarr;
+            </a>
+            <a href="/go/consulting?from=footer-brand" rel="noopener" class="text-mist-100/85 hover:text-white">
+              Northern Rivers DA &amp; Bushland Consulting &rarr;
+            </a>
+            <a href="/go/shop?from=footer-brand" rel="noopener" class="text-mist-100/85 hover:text-white">
+              Farm Shop: Macadamias &amp; Mushrooms &rarr;
+            </a>
+            <a href="/about" class="text-mist-100/65 hover:text-white text-xs mt-1">
+              Data Sources, Image Licenses &amp; Geoprivacy Policy
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10 py-5 text-center text-xs text-mist-100/55 px-4">
+        &copy; {new Date().getFullYear()} bigscrub.com.au · Biodiversity media peer-verified under CC-BY / CC-BY-SA / CC0 licenses · Hosted on Cloudflare Edge.
+      </div>
+    </footer>
+
+    <script is:inline>
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      if (btn && menu) {
+        btn.addEventListener('click', () => {
+          const isHidden = menu.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', String(!isHidden));
+        });
+      }
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

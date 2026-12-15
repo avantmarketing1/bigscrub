@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConversionBanner from '../components/ConversionBanner.astro';
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'History of the Big Scrub Rainforest — From Gondwana & Bundjalung Country to Modern Recovery',
+  description:
+    'Explore the 23-million-year volcanic origins, Bundjalung stewardship, 19th-century cedar clearing, and modern regeneration of Australia’s largest lowland subtropical rainforest.',
+  url: 'https://bigscrub.com.au/history',
+};
+---
+
+<BaseLayout
+  title="History of the Big Scrub Rainforest NSW · Gondwana, Clearing & Recovery"
+  description="How a 23-million-year-old volcano built Australia's largest lowland subtropical rainforest, how 99% was cleared in 40 years, and how the Northern Rivers is bringing the Big Scrub back."
+  canonicalPath="/history"
+  jsonLd={articleSchema}
+>
+  <section class="bg-canopy-950 text-mist-50 py-16 sm:py-20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">23 Million Years in the Making</p>
+      <h1 class="mt-3 font-serif text-4xl sm:text-5xl font-bold text-white leading-tight">
+        History of the Big Scrub Rainforest
+      </h1>
+      <p class="mt-5 text-base sm:text-lg text-mist-100/80 leading-relaxed">
+        The story of North-East NSW’s Big Scrub is one of the most dramatic ecological chapters in Australian history—spanning
+        Gondwanan deep time, millennia of Bundjalung stewardship, the most rapid forest clearing in colonial Australia, and
+        one of the world’s most inspiring community-led rainforest recoveries.
+      </p>
+    </div>
+  </section>
+
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 py-14 space-y-12">
+    <!-- Timeline Band -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {[
+        { era: '~23 Million Years Ago', title: 'Tweed Shield Volcano', desc: 'Basalt lava flows blanket the plateau, weathering into deep red krasnozem soil.' },
+        { era: 'Tens of Thousands of Years', title: 'Bundjalung Country', desc: 'Living cultural landscapes, seasonal macadamia & bush-food harvests, and fire-mosaic boundaries.' },
+        { era: '1842 – 1900', title: 'The Great Clearing', desc: 'Red Cedar logging and Robertson Land Acts clear >99% of 75,000 ha in just four decades.' },
+        { era: '1979 – Present', title: 'Conservation & Recovery', desc: 'Terania Creek victory, Big Scrub Conservancy (1993), millions of trees & genetic rescue.' },
+      ].map((t) => (
+        <div class="rounded-2xl bg-white border border-mist-200 p-5">
+          <p class="font-mono text-xs font-semibold text-basalt-700">{t.era}</p>
+          <h2 class="mt-1.5 font-serif text-lg font-bold text-canopy-900">{t.title}</h2>
+          <p class="mt-2 text-xs text-ink-700 leading-relaxed">{t.desc}</p>
+        </div>
+      ))}
+    </div>
+
+    <section class="prose-rainforest">
+      <h3>1. Volcanic Birth &amp; Gondwanan Deep Time</h3>
+      <p>
+        Around 23 million years ago, the colossal <strong>Tweed Shield Volcano</strong> (whose eroded central plug survives
+        today as Wollumbin / Mount Warning) poured immense sheets of mineral-rich basalt lava southward across what is now
+        the Alstonville Plateau, Lismore, Clunes, Bangalow, and Dunoon. Over millions of years of heavy subtropical rain,
+        those volcanic flows weathered into deep, friable <strong>red krasnozem soils</strong>—some of the most fertile forest
+        soils on the Australian continent.
+      </p>
+      <p>
+        Fed by high coastal rainfall (1,500–2,300 mm annually) and sheltered from harsh inland frosts, ancient Gondwanan plant
+        lineages flourished into a towering 40-metre multi-layered jungle: <strong>Strangler Figs</strong>,{' '}
+        <strong>White Booyongs</strong>, <strong>Hoop Pines</strong>, <strong>Red Cedars</strong>,{' '}
+        <strong>Macadamias</strong>, and <strong>Davidson’s Plums</strong>. Covering roughly <strong>75,000 hectares</strong>,
+        it became the largest continuous tract of lowland subtropical rainforest in Australia.
+      </p>
+
+      <h3>2. Bundjalung Country &amp; Millennia of Stewardship</h3>
+      <p>
+        For countless generations prior to European settlement, the Big Scrub lay across the living Country of the{' '}
+        <strong>Bundjalung Nation</strong>—including the Widjabul Wia-bal, Arakwal, Minjungbal, and Nyangbal peoples.
+        Contrary to colonial myths of an impenetrable wilderness, the rainforest and its surrounding eucalypt open-forest
+        margins were deeply known, traversed along songlines and ridgeline trails, and sustainably harvested.
+      </p>
+      <p>
+        Seasonal gatherings celebrated abundant harvests of <em>Kindal Kindal</em> (
+        <a href="/species/macadamia-tetraphylla" class="text-canopy-700 font-semibold underline">Rough-shelled Macadamia</a>),
+        Black Bean seeds (carefully leached in running creeks to remove toxins), Bangalow Palm hearts, Native Ginger, and
+        rainforest fruits. Careful cultural burning along the drier open-forest fringes maintained rich wildlife mosaics
+        without penetrating the moist closed rainforest canopy.
+      </p>
+
+      <h3>3. Cedar-Getters &amp; The Great Clearing (1842–1900)</h3>
+      <p>
+        European arrival triggered rapid, irreversible transformation. Beginning in 1842, timber cutters pushed up the Richmond
+        and Wilsons Rivers chasing "Red Gold"—enormous 500-year-old <strong>Red Cedars</strong> (<em>Toona ciliata</em>)—floating
+        logs downriver to Ballina for shipment to Sydney and London.
+      </p>
+      <p>
+        What followed was even more sweeping. Under the <strong>Robertson Land Acts of 1861</strong>, colonial settlers were
+        legally required to "improve" their selections by clearing the timber. Armed with axes, crosscut saws, and fire,
+        selectors felled the entire 75,000-hectare plateau to plant paspalum pasture for dairy cattle. By 1900—within a single
+        human lifetime—<strong>more than 99% of the Big Scrub was gone</strong>, leaving fewer than 100 tiny, isolated fragments
+        totalling roughly 300–750 hectares.
+      </p>
+
+      <h3>4. Terania Creek (1979) &amp; The Modern Rainforest Revival</h3>
+      <p>
+        The turning point arrived in August 1979 at nearby{' '}
+        <a href="/visit/protesters-falls-terania-creek" class="text-canopy-700 font-semibold underline">Terania Creek</a>,
+        where local citizens mounted the world’s first direct-action rainforest conservation blockade—halting logging and
+        sparking NSW’s landmark 1982 Rainforest Decision and eventual <strong>Gondwana Rainforests World Heritage</strong> listing.
+      </p>
+      <p>
+        In 1993, local landholders and ecologists founded <strong>Big Scrub Landcare</strong> (now the{' '}
+        <strong>Big Scrub Rainforest Conservancy</strong>). Over the past three decades, volunteers, bush regenerators, councils,
+        and rural landowners have controlled invasive weeds across dozens of surviving remnants, planted <strong>over 2.5 million
+        native rainforest trees</strong>, and pioneered the world-first <strong>Science Saving Rainforests Program</strong>—using
+        genome sequencing to restore genetic diversity to inbred Big Scrub tree species.
+      </p>
+    </section>
+
+    <ConversionBanner variant="canopy" source="history-bottom" />
+    <ConversionBanner variant="shop-macadamia" source="history-macadamia" />
+  </article>
+</BaseLayout>

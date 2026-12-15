@@ -1,0 +1,36 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "minyon-grass-to-falls-base",
+        "name": "Minyon Grass to Waterfall Base Walk",
+        "distance_km": 4,
+        "grade": "Grade 3",
+        "remnant_slug": "minyon-falls-nightcap"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.3878,
+            -28.6251
+          ],
+          [
+            153.3861,
+            -28.6222
+          ],
+          [
+            153.3846,
+            -28.6194
+          ],
+          [
+            153.3841,
+            -28.6164
+          ]
+        ]
+      }
+    }
+  ]
+}

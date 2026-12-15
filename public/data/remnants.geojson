@@ -1,0 +1,195 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "victoria-park-nature-reserve",
+        "name": "Victoria Park Nature Reserve",
+        "suburb": "Dalwood / Alstonville",
+        "lga": "Ballina Shire",
+        "area_ha": 17.5,
+        "public_access": "open",
+        "summary": "The most famous and accessible surviving patch of original lowland Big Scrub rainforest—home to towering buttressed Strangler Figs, Giant Stinging Trees, and a wheelchair-accessible boardwalk."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.4117,
+          -28.9022
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "booyong-flora-reserve",
+        "name": "Booyong Flora Reserve",
+        "suburb": "Booyong / Clunes",
+        "lga": "Byron / Lismore border",
+        "area_ha": 13,
+        "public_access": "open",
+        "summary": "A cathedral-like 13-hectare alluvial lowland remnant alongside the Wilsons River, renowned for colossal plank-buttressed White and Black Booyongs and rich frugivore birdlife."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.4426,
+          -28.7453
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "davis-scrub-nature-reserve",
+        "name": "Davis Scrub Nature Reserve",
+        "suburb": "Alstonville",
+        "lga": "Ballina Shire",
+        "area_ha": 13.7,
+        "public_access": "restricted",
+        "summary": "One of the purest surviving upland basalt remnants of the Big Scrub—a vital scientific seedbank harbouring over 200 native plant species and multiple Critically Endangered trees."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.4189,
+          -28.8878
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "boatharbour-nature-reserve",
+        "name": "Boatharbour Nature Reserve",
+        "suburb": "Boatharbour / Lismore",
+        "lga": "Lismore City Council",
+        "area_ha": 22,
+        "public_access": "open",
+        "summary": "A lush Wilsons River floodplain Big Scrub remnant just 10 minutes northeast of Lismore, famous for its seasonal Grey-headed Flying-Fox maternity camp and riverine rainforest canopy."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.3568,
+          -28.7745
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "andrew-johnston-big-scrub-nature-reserve",
+        "name": "Andrew Johnston Big Scrub Nature Reserve",
+        "suburb": "Whian Whian / Dunoon",
+        "lga": "Lismore City Council",
+        "area_ha": 21,
+        "public_access": "open",
+        "summary": "An upland Big Scrub sanctuary near Dunoon & Whian Whian where lowland basalt subtropical rainforest meets warm-temperate Coachwood gullies and ancient Hoop Pines."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.3422,
+          -28.6458
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "rocky-creek-dam",
+        "name": "Rocky Creek Dam Rainforest",
+        "suburb": "Dunoon / Dorroughby",
+        "lga": "Lismore City Council",
+        "area_ha": 185,
+        "public_access": "open",
+        "summary": "One of the Northern Rivers’ best family-friendly rainforest destinations—offering lakeside subtropical walks, giant Red Cedars, a Water Gallery, and lush picnic lawns."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.3444,
+          -28.6378
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "minyon-falls-nightcap",
+        "name": "Minyon Falls & Nightcap National Park",
+        "suburb": "Whian Whian / Repentance Creek",
+        "lga": "Byron / Lismore Shires",
+        "area_ha": 8080,
+        "public_access": "open",
+        "summary": "Part of the Gondwana Rainforests of Australia World Heritage Area—where a 100-metre cliff plunges into a deep palm-filled subtropical rainforest gorge on the northern rim of the Big Scrub."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.3849,
+          -28.6134
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "protesters-falls-terania-creek",
+        "name": "Protesters Falls & Terania Creek",
+        "suburb": "The Channon / Terania Creek",
+        "lga": "Lismore City Council",
+        "area_ha": 450,
+        "public_access": "open",
+        "summary": "The birthplace of Australian rainforest conservation (1979 Terania Creek blockade)—an enchanting palm-canopy creek walk leading to a waterfall sanctuary for the Endangered Fleay’s Barred Frog."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.3069,
+          -28.5697
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "wilson-nature-reserve",
+        "name": "Wilson Nature Reserve",
+        "suburb": "East Lismore",
+        "lga": "Lismore City Council",
+        "area_ha": 27,
+        "public_access": "open",
+        "summary": "A remarkable 27-hectare pocket of lowland subtropical and dry rainforest tucked inside East Lismore—preserving over 150 native plant species and urban koala & bird corridors."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.2974,
+          -28.8214
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "rotary-park-lismore",
+        "name": "Rotary Park Subtropical Rainforest",
+        "suburb": "Lismore",
+        "lga": "Lismore City Council",
+        "area_ha": 11.5,
+        "public_access": "open",
+        "summary": "An accessible urban Big Scrub remnant along Wilsons River tributaries in Lismore—ideal for a quick 20-minute rainforest immersion and spotting flying-foxes, brush-turkeys, and ancient figs."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.2932,
+          -28.8148
+        ]
+      }
+    }
+  ]
+}

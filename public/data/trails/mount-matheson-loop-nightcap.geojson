@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "mount-matheson-loop-nightcap",
+        "name": "Mount Matheson & Historic Nightcap Track Loop",
+        "distance_km": 4.2,
+        "grade": "Grade 3",
+        "remnant_slug": "minyon-falls-nightcap"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.3324,
+            -28.5678
+          ],
+          [
+            153.3358,
+            -28.5655
+          ],
+          [
+            153.3391,
+            -28.5682
+          ],
+          [
+            153.3365,
+            -28.5712
+          ],
+          [
+            153.3324,
+            -28.5678
+          ]
+        ]
+      }
+    }
+  ]
+}

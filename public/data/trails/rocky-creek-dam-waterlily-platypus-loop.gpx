@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Waterlily &amp; Platypus Rainforest Circuit</name>
+    <desc>Links the tranquil backwaters of Rocky Creek Dam with dense regenerating Big Scrub corridors. Early risers frequently spot Platypus surfacing in the calm inlets alongside Azure Kingfishers and Eastern Water Dragons.</desc>
+  </metadata>
+  <trk>
+    <name>Waterlily &amp; Platypus Rainforest Circuit</name>
+    <trkseg>
+      <trkpt lat="-28.6378" lon="153.3444"></trkpt>
+      <trkpt lat="-28.6352" lon="153.3422"></trkpt>
+      <trkpt lat="-28.6328" lon="153.3396"></trkpt>
+      <trkpt lat="-28.6305" lon="153.3418"></trkpt>
+      <trkpt lat="-28.6331" lon="153.3454"></trkpt>
+      <trkpt lat="-28.6362" lon="153.3465"></trkpt>
+      <trkpt lat="-28.6378" lon="153.3444"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

@@ -1,0 +1,76 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Historic Big Scrub Subtropical Rainforest (~75,000 ha)",
+        "era": "Pre-1840s Continuous Lowland Rainforest",
+        "description": "Originally the largest continuous expanse of lowland subtropical rainforest in Australia, growing on fertile krasnozem red basalt soils derived from the Tweed Shield Volcano."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              153.26,
+              -28.83
+            ],
+            [
+              153.27,
+              -28.74
+            ],
+            [
+              153.29,
+              -28.65
+            ],
+            [
+              153.33,
+              -28.61
+            ],
+            [
+              153.4,
+              -28.6
+            ],
+            [
+              153.47,
+              -28.62
+            ],
+            [
+              153.54,
+              -28.66
+            ],
+            [
+              153.57,
+              -28.72
+            ],
+            [
+              153.57,
+              -28.81
+            ],
+            [
+              153.51,
+              -28.87
+            ],
+            [
+              153.43,
+              -28.92
+            ],
+            [
+              153.35,
+              -28.9
+            ],
+            [
+              153.29,
+              -28.86
+            ],
+            [
+              153.26,
+              -28.83
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

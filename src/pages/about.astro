@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConversionBanner from '../components/ConversionBanner.astro';
+import { getCatalog } from '../lib/catalog';
+
+const catalog = getCatalog();
+---
+
+<BaseLayout
+  title="About bigscrub.com.au · Data Sources, Image Licenses & Field to Forest Farm"
+  description="Scientific methodology, open-license CC-BY photography attribution, NSW sensitive-species geoprivacy policy, and the Northern Rivers stewards behind bigscrub.com.au."
+  canonicalPath="/about"
+>
+  <section class="bg-canopy-950 text-mist-50 py-14">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Methodology, Ethics &amp; Stewardship</p>
+      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">About This Showcase</h1>
+    </div>
+  </section>
+
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-10 prose-rainforest">
+    <section>
+      <h3>Who Built bigscrub.com.au?</h3>
+      <p>
+        <strong>bigscrub.com.au</strong> is created and maintained by <strong>Field to Forest Farm</strong> in Koonorigan,
+        Northern Rivers NSW—active subtropical rainforest regenerators, environmental consultants, software builders, and
+        small-batch macadamia &amp; gourmet mushroom growers living in the heart of historic Big Scrub country.
+      </p>
+      <p>
+        Our mission is simple: make the extraordinary story, biodiversity, hiking trails, and practical regeneration knowledge
+        of the Big Scrub accessible to everyone—and give Northern Rivers landowners free, modern tools (through{' '}
+        <a href="/go/canopy?from=about" rel="noopener" class="text-canopy-700 font-semibold underline">Canopy</a>) to restore
+        native rainforest on their own properties.
+      </p>
+    </section>
+
+    <section>
+      <h3>Scientific Accuracy &amp; Zero-AI-ID Photography Policy</h3>
+      <p>
+        We never use AI-generated images for biological species identification. All <strong>{catalog.stats.verified_photos_count}</strong>{' '}
+        species photographs currently published on this site are sourced strictly from peer-verified scientific repositories—principally{' '}
+        <strong>iNaturalist Research-Grade observations</strong> (prioritising Australian and NSW records) and{' '}
+        <strong>Wikimedia Commons</strong>—under open <strong>CC0</strong>, <strong>CC-BY</strong>, or{' '}
+        <strong>CC-BY-SA</strong> licenses. Full photographer credits, license links, and observation URLs appear beneath every
+        photograph.
+      </p>
+      <p>
+        Taxonomy, conservation status (NSW Biodiversity Conservation Act 2016 and Federal EPBC Act), and ecological restoration
+        traits draw on NSW BioNet, the Atlas of Living Australia (ALA), Big Scrub Rainforest Conservancy literature, and our own
+        field regeneration experience across Lismore Shire.
+      </p>
+    </section>
+
+    <section>
+      <h3>Threatened Species Geoprivacy</h3>
+      <p>
+        In alignment with NSW BioNet Sensitive Species guidelines, exact GPS coordinates for Critically Endangered, Endangered,
+        or collection-vulnerable plants (such as wild epiphytic orchids, <em>Fontainea oraria</em>, and{' '}
+        <em>Davidsonia jerseyana</em>) and sensitive fauna are never exposed in public maps, APIs, or community sighting logs.
+      </p>
+    </section>
+
+    <ConversionBanner variant="canopy" source="about-canopy" />
+    <ConversionBanner variant="consulting-rural" source="about-consulting" />
+  </article>
+</BaseLayout>

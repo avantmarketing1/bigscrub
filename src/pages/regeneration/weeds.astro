@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ConversionBanner from '../../components/ConversionBanner.astro';
+
+const weeds = [
+  {
+    name: 'Camphor Laurel',
+    sci: 'Cinnamomum camphora',
+    threat: 'High — Woody Canopy Invader',
+    strategy:
+      'Never clear-fell Camphor on steep slopes or active creek banks—roots stabilise soil and winter fruit feeds Topknot Pigeons until native laurels mature. Use staged stem-injection ("drill and fill") on 25–30% of canopy at a time while underplanting fast-growing native pioneers and climax figs underneath.',
+  },
+  {
+    name: 'Madeira Vine',
+    sci: 'Anredera cordifolia',
+    threat: 'Critical — Canopy-Smothering Transformer Vine',
+    strategy:
+      'Priority #1 weed in Big Scrub remnants. Cut aerial stems cleanly at chest height and scrape-and-paint basal stems immediately. Collect and bag aerial tubers (never compost—they stay viable for years!) and follow up every 3 months for 3+ years as soil tubers re-shoot.',
+  },
+  {
+    name: "Cat's Claw Creeper",
+    sci: 'Dolichandra unguis-cati',
+    threat: 'Critical — Aggressive Climbing Vine',
+    strategy:
+      'Recognised by its 3-clawed tendrils and showy yellow spring trumpets. Cut hanging curtains at waist height to save canopy trees from collapse, treat cut stumps immediately, and suppress ground runners systematically from the cleanest remnant core outward.',
+  },
+  {
+    name: 'Lantana',
+    sci: 'Lantana camara',
+    threat: 'High — Edge-Smothering Shrub',
+    strategy:
+      'Splatter-gun or cut-and-paint in manageable mosaics so small wrens and pademelons retain shelter while native edge vines (Kangaroo Vine) and pioneer trees replace it. Avoid disturbing bare soil where latent weed seed sits.',
+  },
+  {
+    name: 'Small-leaved & Broad-leaved Privet',
+    sci: 'Ligustrum sinense & L. lucidum',
+    threat: 'High — Creek & Understorey Invader',
+    strategy:
+      'Hand-pull seedlings when basalt soil is moist; cut-and-paint saplings and stem-inject mature fruiting trees before autumn berries set to stop birds spreading seed into pristine remnants.',
+  },
+  {
+    name: "Dutchman's Pipe",
+    sci: 'Aristolochia elegans',
+    threat: 'Critical — Lethal to Richmond Birdwing Butterflies',
+    strategy:
+      'This ornamental vine tricks Endangered Richmond Birdwing females into laying eggs on toxic foliage that kills every caterpillar. Trace stems to the root, pull or cut-and-paint completely, and replace immediately with native Pararistolochia praevenosa!',
+  },
+];
+---
+
+<BaseLayout
+  title="Big Scrub Rainforest Weed Control Guide · Camphor, Lantana & Madeira Vine"
+  description="Ethical, proven Northern Rivers weed management strategies for Camphor Laurel, Madeira Vine, Cat's Claw Creeper, Lantana, Privet, and Dutchman's Pipe in Big Scrub rainforest restoration."
+  canonicalPath="/regeneration/weeds"
+>
+  <section class="bg-canopy-950 text-mist-50 py-14">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <a href="/regeneration" class="text-xs font-semibold text-fern-400 hover:underline">&larr; Back to Regeneration Hub</a>
+      <h1 class="mt-3 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Environmental Weed Control Guide</h1>
+      <p class="mt-4 text-base text-mist-100/80 max-w-3xl leading-relaxed">
+        Effective bush regeneration follows the Bradley Method: work from the healthiest native bush outward, minimise soil
+        disturbance, and let native canopy regeneration set the pace of weed removal.
+      </p>
+    </div>
+  </section>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {weeds.map((w) => (
+        <article class="rounded-2xl bg-white border border-mist-200 p-6 shadow-sm">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-900">
+            {w.threat}
+          </span>
+          <h2 class="mt-2.5 font-serif text-2xl font-bold text-canopy-900">{w.name}</h2>
+          <p class="text-xs italic text-ink-500">{w.sci}</p>
+          <p class="mt-3 text-sm text-ink-700 leading-relaxed">{w.strategy}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <ConversionBanner variant="consulting-vmp" source="weeds-guide-vmp" />
+      <ConversionBanner variant="canopy" source="weeds-guide-canopy" />
+    </div>
+  </div>
+</BaseLayout>

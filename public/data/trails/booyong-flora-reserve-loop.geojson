@@ -1,0 +1,44 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "booyong-flora-reserve-loop",
+        "name": "Booyong Flora Reserve Rainforest Walk",
+        "distance_km": 1.2,
+        "grade": "Grade 2",
+        "remnant_slug": "booyong-flora-reserve"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.4426,
+            -28.7453
+          ],
+          [
+            153.4438,
+            -28.7446
+          ],
+          [
+            153.4452,
+            -28.7452
+          ],
+          [
+            153.4449,
+            -28.7466
+          ],
+          [
+            153.4434,
+            -28.7464
+          ],
+          [
+            153.4426,
+            -28.7453
+          ]
+        ]
+      }
+    }
+  ]
+}

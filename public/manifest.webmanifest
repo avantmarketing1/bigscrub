@@ -1,0 +1,16 @@
+{
+  "name": "The Big Scrub Rainforest Showcase",
+  "short_name": "Big Scrub",
+  "description": "Comprehensive guide to the Big Scrub Rainforest in North-East NSW: history, maps, hiking trails, regeneration advice, and native species database.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f6f0",
+  "theme_color": "#122b22",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

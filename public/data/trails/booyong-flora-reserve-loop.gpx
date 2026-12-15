@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Booyong Flora Reserve Rainforest Walk</name>
+    <desc>A serene, level earth trail looping through cathedral-like alluvial lowland rainforest beside the Wilsons River. Towering White and Black Booyongs form massive fluted buttresses overhead while Emerald Doves and Logrunners scratch along the leaf litter.</desc>
+  </metadata>
+  <trk>
+    <name>Booyong Flora Reserve Rainforest Walk</name>
+    <trkseg>
+      <trkpt lat="-28.7453" lon="153.4426"></trkpt>
+      <trkpt lat="-28.7446" lon="153.4438"></trkpt>
+      <trkpt lat="-28.7452" lon="153.4452"></trkpt>
+      <trkpt lat="-28.7466" lon="153.4449"></trkpt>
+      <trkpt lat="-28.7464" lon="153.4434"></trkpt>
+      <trkpt lat="-28.7453" lon="153.4426"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

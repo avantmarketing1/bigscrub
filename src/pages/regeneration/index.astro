@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RegenMatcherWidget from '../../components/RegenMatcherWidget';
+import ConversionBanner from '../../components/ConversionBanner.astro';
+---
+
+<BaseLayout
+  title="Big Scrub Rainforest Regeneration Advice · Planting Guide, Spacing & Species Matcher"
+  description="Practical subtropical rainforest regeneration advice for Northern Rivers NSW landowners. Match native species to your soil & landform, manage weeds, and build your free property plan in Canopy."
+  canonicalPath="/regeneration"
+>
+  <section class="bg-canopy-950 text-mist-50 py-14 sm:py-18">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Northern Rivers Landowner Field Guide</p>
+      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Rainforest Regeneration Advice</h1>
+      <p class="mt-4 text-base text-mist-100/80 max-w-3xl leading-relaxed">
+        Restoring Big Scrub rainforest on a Northern Rivers property is one of the highest-impact ecological legacies you can
+        create—cooling creeks, buffering floods, bringing back fruit-doves and koalas, and replacing high-maintenance weeds
+        with a self-sustaining closed canopy within 3 to 5 years.
+      </p>
+
+      <div class="mt-6 flex flex-wrap gap-3 text-sm">
+        <a href="#matcher" class="px-4 py-2.5 rounded-xl bg-fern-500 text-canopy-950 font-bold">Species Matcher Tool</a>
+        <a href="/regeneration/weeds" class="px-4 py-2.5 rounded-xl bg-white/10 text-white font-semibold hover:bg-white/15">Weed Control Guide</a>
+        <a href="/regeneration/vmp-and-grants" class="px-4 py-2.5 rounded-xl bg-white/10 text-white font-semibold hover:bg-white/15">Council VMPs &amp; Grants</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-14">
+    <!-- Interactive Species Matcher -->
+    <section id="matcher">
+      <RegenMatcherWidget client:load />
+    </section>
+
+    <!-- 5 Golden Principles of Big Scrub Regen -->
+    <section>
+      <h2 class="font-serif text-3xl font-bold text-canopy-900">The 5 Golden Principles of Successful Big Scrub Planting</h2>
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {[
+          {
+            n: '01',
+            title: 'Close the Canopy Fast (1.5 m – 2.0 m Grid)',
+            body: 'Dense planting (2,500–4,000 stems/ha) shades out Kikuyu, Setaria, and Lantana within 3 years—dramatically slashing long-term weeding costs compared to wide orchard spacing.',
+          },
+          {
+            n: '02',
+            title: 'Mix All 3 Succession Stages',
+            body: 'Blend ~35% fast-growing Pioneers (Bleeding Heart, Guioa, Brown Kurrajong), ~40% Secondary canopy trees (Blue Quandong, Brush Box, Tuckeroo), and ~25% long-lived Climax giants (Figs, Booyongs, Black Bean).',
+          },
+          {
+            n: '03',
+            title: 'Prep Thoroughly Before Planting',
+            body: 'Six months of careful pasture and vine suppression before tubestock goes in beats two years of rescue weeding afterward. Plant from February to May when basalt soils are warm and wet.',
+          },
+          {
+            n: '04',
+            title: 'Plan Around Myrtle Rust',
+            body: 'Minimise highly susceptible Myrtaceae in exposed sites; favour resilient families (Lauraceae, Sapindaceae, Moraceae, Elaeocarpaceae, Malvaceae) and check every plant’s Myrtle Rust risk in our database.',
+          },
+          {
+            n: '05',
+            title: 'Stage Camphor Laurel Removal',
+            body: 'Never clear mature Camphor Laurel along steep creek banks all at once. Follow Bradley principles—work from good bush outward, drill-and-fill selectively, and underplant natives before opening the canopy.',
+          },
+          {
+            n: '06',
+            title: 'Use Local Provenance Tubestock',
+            body: 'Source seedlings grown from Northern Rivers seedbanks (such as Firewheel, Gondwana, or Landcare nurseries) so your trees are genetically adapted to local rainfall, soils, and pests.',
+          },
+        ].map((p) => (
+          <div class="rounded-2xl bg-white border border-mist-200 p-6">
+            <span class="font-mono text-xs font-bold text-basalt-700">{p.n}</span>
+            <h3 class="mt-1.5 font-serif text-xl font-bold text-canopy-900">{p.title}</h3>
+            <p class="mt-2.5 text-sm text-ink-700 leading-relaxed">{p.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 3-Year Maintenance Calendar -->
+    <section class="rounded-2xl bg-mist-100 border border-mist-200 p-7 sm:p-9">
+      <h2 class="font-serif text-2xl sm:text-3xl font-bold text-canopy-900">Typical 3-Year Big Scrub Establishment Schedule</h2>
+      <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-ink-700">
+        <div class="rounded-xl bg-white p-5 border border-mist-200">
+          <p class="font-mono text-xs font-bold uppercase text-canopy-700">Year 1 · Establishment</p>
+          <ul class="mt-3 list-disc pl-4 space-y-1.5">
+            <li>Pre-plant weed control &amp; mulching (10 cm hardwood chip)</li>
+            <li>Autumn planting (Feb–May) + watering-in</li>
+            <li>Quarterly hand-weeding around tree guards &amp; vine sweeps</li>
+            <li>Monitor frost pockets &amp; wallaby/hare browse</li>
+          </ul>
+        </div>
+        <div class="rounded-xl bg-white p-5 border border-mist-200">
+          <p class="font-mono text-xs font-bold uppercase text-canopy-700">Year 2 · Pioneer Surge</p>
+          <ul class="mt-3 list-disc pl-4 space-y-1.5">
+            <li>Pioneers reach 2–4 m height, beginning to shade grass</li>
+            <li>Remove tree guards once stems harden</li>
+            <li>Infill any losses (&lt;15%) in late summer rains</li>
+            <li>Strict edge sweeps for Madeira Vine &amp; Cat’s Claw</li>
+          </ul>
+        </div>
+        <div class="rounded-xl bg-white p-5 border border-mist-200">
+          <p class="font-mono text-xs font-bold uppercase text-canopy-700">Year 3+ · Canopy Closure</p>
+          <ul class="mt-3 list-disc pl-4 space-y-1.5">
+            <li>Canopy locks together; pasture grass naturally dies back</li>
+            <li>Fruit-doves &amp; figbirds begin depositing wild native seeds</li>
+            <li>Maintenance drops to 2 light perimeter patrols per year</li>
+            <li>Enrich shaded floor with rare climax trees, palms &amp; ferns</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <ConversionBanner variant="canopy" source="regen-hub-canopy" />
+      <ConversionBanner variant="consulting-vmp" source="regen-hub-vmp" />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bigscrub-showcase",
+  "main": "./src/worker/index.ts",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    { "pattern": "bigscrub.com.au/*", "zone_name": "bigscrub.com.au" },
+    { "pattern": "www.bigscrub.com.au/*", "zone_name": "bigscrub.com.au" }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*", "/go/*", "/admin/*", "/media/*", "/sitemap*.xml"]
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bigscrub-db",
+      "database_id": "6f740ccb-b3e2-4957-a63b-c684cb9dce9f",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "bigscrub-media"
+    }
+  ],
+  "vars": {
+    "SITE_URL": "https://bigscrub.com.au",
+    "MEDIA_URL": "https://bigscrub.com.au/media",
+    "FTF_URL": "https://fieldtoforestfarm.com.au",
+    "SHOP_PROMO_CODE": "FOREST15"
+  }
+}

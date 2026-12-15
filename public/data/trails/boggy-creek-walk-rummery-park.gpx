@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Boggy Creek Walk (Rummery Park to Minyon Falls)</name>
+    <desc>Connects the tranquil Rummery Park rainforest campground with the top of Minyon Falls along fern-draped Boggy Creek—rich in epiphytic orchids, giant tree ferns, and cool creek cascades.</desc>
+  </metadata>
+  <trk>
+    <name>Boggy Creek Walk (Rummery Park to Minyon Falls)</name>
+    <trkseg>
+      <trkpt lat="-28.6009" lon="153.3742"></trkpt>
+      <trkpt lat="-28.6042" lon="153.3775"></trkpt>
+      <trkpt lat="-28.6085" lon="153.3808"></trkpt>
+      <trkpt lat="-28.6134" lon="153.3849"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

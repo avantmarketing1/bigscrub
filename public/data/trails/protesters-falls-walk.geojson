@@ -1,0 +1,36 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "protesters-falls-walk",
+        "name": "Protesters Falls Walking Track",
+        "distance_km": 1.4,
+        "grade": "Grade 2",
+        "remnant_slug": "protesters-falls-terania-creek"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.3069,
+            -28.5697
+          ],
+          [
+            153.3081,
+            -28.5681
+          ],
+          [
+            153.3095,
+            -28.5665
+          ],
+          [
+            153.3106,
+            -28.5652
+          ]
+        ]
+      }
+    }
+  ]
+}

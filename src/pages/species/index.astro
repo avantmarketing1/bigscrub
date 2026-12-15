@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SpeciesDirectory from '../../components/SpeciesDirectory';
+import ConversionBanner from '../../components/ConversionBanner.astro';
+import { getCatalog, speciesThumbUrl } from '../../lib/catalog';
+
+const catalog = getCatalog();
+
+const initialItems = catalog.species.map((sp) => ({
+  slug: sp.slug,
+  scientific_name: sp.scientific_name,
+  common_name: sp.common_name,
+  kingdom: sp.kingdom,
+  taxon_group: sp.taxon_group,
+  family: sp.family,
+  nsw_status: sp.nsw_status,
+  is_big_scrub_endemic: sp.is_big_scrub_endemic,
+  is_keystone: sp.is_keystone,
+  summary: sp.summary,
+  stratum: sp.flora?.stratum,
+  is_koala_food_tree: sp.flora?.is_koala_food_tree,
+  is_bush_food: sp.flora?.is_bush_food,
+  myrtle_rust_risk: sp.flora?.myrtle_rust_risk,
+  thumb_url: speciesThumbUrl(sp),
+  photographer_name: sp.media?.[0]?.photographer_name || null,
+  license_code: sp.media?.[0]?.license_code || null,
+}));
+---
+
+<BaseLayout
+  title={`Big Scrub Native Species Database (${catalog.stats.total_species}+ Flora, Fauna & Fungi)`}
+  description="Searchable, peer-verified database of native plants, birds, mammals, reptiles, frogs, invertebrates, and fungi of the Big Scrub Rainforest in North-East NSW with accurate photographs."
+  canonicalPath="/species"
+>
+  <section class="bg-canopy-950 text-mist-50 py-14 sm:py-18">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">
+        Cloudflare D1 SQL + FTS5 · Peer-Verified CC-BY Photography
+      </p>
+      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">
+        Big Scrub Native Species Database
+      </h1>
+      <p class="mt-4 text-base text-mist-100/80 max-w-3xl leading-relaxed">
+        Explore <strong>{catalog.stats.flora_count} native plants</strong>, <strong>{catalog.stats.fauna_count} native animals</strong>,
+        and <strong>{catalog.stats.fungi_count} rainforest fungi</strong> of North-East NSW’s Big Scrub—including{' '}
+        <strong>{catalog.stats.threatened_count} threatened species</strong>. Every photograph is sourced from verified
+        biological records with full photographer &amp; license attribution.
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+    <SpeciesDirectory client:load initialItems={initialItems} />
+    <ConversionBanner variant="canopy" source="species-directory-bottom" />
+  </section>
+</BaseLayout>

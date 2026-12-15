@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ConversionBanner from '../../components/ConversionBanner.astro';
+import { getCatalog } from '../../lib/catalog';
+
+const catalog = getCatalog();
+---
+
+<BaseLayout
+  title="Big Scrub Rainforest Visitor Guides · Victoria Park, Booyong, Rocky Creek Dam & More"
+  description="Plan your visit to the Big Scrub Rainforest in North-East NSW. Complete visitor guides to Victoria Park, Booyong, Boatharbour, Rocky Creek Dam, Minyon Falls, and Protesters Falls."
+  canonicalPath="/visit"
+>
+  <section class="bg-canopy-950 text-mist-50 py-14 sm:py-18">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Northern Rivers NSW Field Guides</p>
+      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Visitor Guides &amp; Remnants</h1>
+      <p class="mt-4 text-base text-mist-100/80 max-w-3xl leading-relaxed">
+        Step beneath ancient 35-metre Strangler Figs and White Booyongs less than 30 minutes from Lismore, Ballina, and Byron
+        Bay. Explore every accessible remnant reserve plus the bordering Gondwana World Heritage sanctuaries.
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+    <!-- Visitor Safety & Biosecurity Strip -->
+    <div class="rounded-2xl bg-amber-50 border border-basalt-500/30 p-6 grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+      <div>
+        <h2 class="font-serif text-base font-bold text-basalt-700">1. Clean Boots (Myrtle Rust Hygiene)</h2>
+        <p class="mt-1 text-ink-700 leading-relaxed">
+          Scrub mud and seeds off footwear before entering any reserve to prevent spreading Myrtle Rust and root-rot pathogens
+          between isolated fragments.
+        </p>
+      </div>
+      <div>
+        <h2 class="font-serif text-base font-bold text-basalt-700">2. Stay on Tracks &amp; Respect Stinging Trees</h2>
+        <p class="mt-1 text-ink-700 leading-relaxed">
+          <strong>Giant Stinging Trees</strong> (<em>Dendrocnide excelsa</em>) grow naturally along track edges—admire their
+          large heart-shaped leaves without touching!
+        </p>
+      </div>
+      <div>
+        <h2 class="font-serif text-base font-bold text-basalt-700">3. No Dogs, Drones or Creek Swimming</h2>
+        <p class="mt-1 text-ink-700 leading-relaxed">
+          Domestic pets are prohibited in all nature reserves to protect pademelons and lyrebirds; swimming is banned at
+          Protesters Falls and Rocky Creek Dam.
+        </p>
+      </div>
+    </div>
+
+    <!-- All 10 Remnant Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {catalog.remnants.map((rem) => {
+        const trailsHere = catalog.trails.filter((t) => t.remnant_slug === rem.slug);
+        return (
+          <a
+            href={`/visit/${rem.slug}`}
+            class="group rounded-2xl bg-white border border-mist-200 p-6 hover:border-canopy-600/50 hover:shadow-md transition-all flex flex-col"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span
+                class={`px-2.5 py-0.5 rounded-full font-semibold ${
+                  rem.public_access === 'open'
+                    ? 'bg-emerald-50 text-canopy-800 border border-emerald-200'
+                    : 'bg-amber-100 text-amber-900 border border-amber-300'
+                }`}
+              >
+                {rem.public_access === 'open' ? 'Open to Visitors' : 'Conservation Sanctuary (Perimeter Only)'}
+              </span>
+              <span class="font-mono text-ink-500">{rem.area_ha} ha · {rem.lga}</span>
+            </div>
+
+            <h2 class="mt-3 font-serif text-2xl font-bold text-canopy-900 group-hover:text-canopy-700 transition-colors">
+              {rem.name}
+            </h2>
+            <p class="text-xs font-medium text-ink-500 mt-0.5">{rem.suburb} · Managed by {rem.managing_agency}</p>
+            <p class="mt-3 text-sm text-ink-700 leading-relaxed flex-1">{rem.summary}</p>
+
+            <div class="mt-4 pt-4 border-t border-mist-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap gap-1.5">
+                {rem.facilities.slice(0, 3).map((fac) => (
+                  <span class="px-2 py-0.5 rounded bg-mist-100 text-ink-700">{fac}</span>
+                ))}
+                {trailsHere.length > 0 && (
+                  <span class="px-2 py-0.5 rounded bg-canopy-900 text-white font-semibold">
+                    {trailsHere.length} {trailsHere.length === 1 ? 'Trail' : 'Trails'}
+                  </span>
+                )}
+              </div>
+              <span class="font-semibold text-canopy-700">Full Visitor Guide &rarr;</span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <ConversionBanner variant="shop-mushrooms" source="visit-hub-shop" />
+      <ConversionBanner variant="canopy" source="visit-hub-canopy" />
+    </div>
+  </section>
+</BaseLayout>

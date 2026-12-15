@@ -1,0 +1,52 @@
+{
+  "name": "bigscrub-showcase",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4321",
+    "dev:worker": "wrangler dev --port 8787",
+    "build": "astro build",
+    "build:full": "pnpm run data:snapshot && astro build",
+    "preview": "astro build && wrangler dev --port 8787",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types",
+    "db:migrate:local": "wrangler d1 migrations apply bigscrub-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply bigscrub-db --remote",
+    "data:seed": "tsx scripts/build-dataset.ts",
+    "data:media": "tsx scripts/harvest-media.ts",
+    "data:snapshot": "tsx scripts/export-snapshot.ts",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.2.1",
+    "@astrojs/sitemap": "^3.3.0",
+    "@tailwindcss/vite": "^4.1.4",
+    "astro": "^5.7.10",
+    "hono": "^4.7.6",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.487.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260401.0",
+    "@types/leaflet": "^1.9.17",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "sharp": "^0.34.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "wrangler": "^4.168.0"
+  },
+  "packageManager": "pnpm@10.34.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "workerd"
+    ]
+  }
+}

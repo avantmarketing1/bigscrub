@@ -1,0 +1,418 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ConversionBanner from '../../components/ConversionBanner.astro';
+import { getCatalog, renderSimpleMarkdown, speciesLargeUrl } from '../../lib/catalog';
+import { TAXON_GROUP_LABELS, type SpeciesRecord } from '../../data/types';
+
+export function getStaticPaths() {
+  const catalog = getCatalog();
+  return catalog.species.map((species) => ({
+    params: { slug: species.slug },
+    props: { species },
+  }));
+}
+
+const { species } = Astro.props as { species: SpeciesRecord };
+const catalog = getCatalog();
+
+const largeImg = speciesLargeUrl(species);
+const media = species.media?.[0];
+const remnantsHere = (species.remnant_slugs || [])
+  .map((slug) => catalog.remnants.find((r) => r.slug === slug))
+  .filter((r): r is NonNullable<typeof r> => Boolean(r));
+
+const relatedSameGroup = catalog.species
+  .filter((s) => s.slug !== species.slug && s.taxon_group === species.taxon_group)
+  .slice(0, 4);
+
+const relLabel: Record<string, string> = {
+  feeds_on: 'Feeds on',
+  disperses_seeds_of: 'Disperses seeds of',
+  pollinates: 'Pollinates',
+  larval_host: 'Larval host plant',
+  roosts_or_nests_in: 'Roosts / nests in',
+  strangles_host: 'Grows on',
+};
+
+const relLabelReverse: Record<string, string> = {
+  feeds_on: 'Eaten by',
+  disperses_seeds_of: 'Seeds dispersed by',
+  pollinates: 'Pollinated by',
+  larval_host: 'Host plant for',
+  roosts_or_nests_in: 'Provides roost / nest for',
+  strangles_host: 'Hosts',
+};
+
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const taxonSchema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Taxon',
+    name: species.common_name,
+    scientificName: species.scientific_name,
+    taxonRank: 'species',
+    url: `https://bigscrub.com.au/species/${species.slug}`,
+    description: species.summary,
+    ...(largeImg && media
+      ? {
+          image: {
+            '@type': 'ImageObject',
+            contentUrl: `https://bigscrub.com.au${largeImg}`,
+            creditText: `${media.photographer_name} (${media.license_code})`,
+            license: media.license_url,
+          },
+        }
+      : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://bigscrub.com.au' },
+      { '@type': 'ListItem', position: 2, name: 'Species Database', item: 'https://bigscrub.com.au/species' },
+      { '@type': 'ListItem', position: 3, name: species.common_name, item: `https://bigscrub.com.au/species/${species.slug}` },
+    ],
+  },
+];
+
+const isThreatened = ['Vulnerable', 'Endangered', 'Critically Endangered'].includes(species.nsw_status);
+---
+
+<BaseLayout
+  title={`${species.common_name} (${species.scientific_name}) · Big Scrub Rainforest NSW`}
+  description={species.summary}
+  canonicalPath={`/species/${species.slug}`}
+  ogImage={largeImg ? `https://bigscrub.com.au${largeImg}` : undefined}
+  jsonLd={taxonSchema}
+>
+  <!-- Taxon Hero Banner -->
+  <section class="bg-canopy-950 text-mist-50 py-12 sm:py-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <a href="/species" class="text-xs font-semibold text-fern-400 hover:underline">&larr; Back to Big Scrub Species Database</a>
+
+      <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left: Taxonomic Header -->
+        <div class="lg:col-span-6">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-mist-100 font-semibold">
+              {TAXON_GROUP_LABELS[species.taxon_group]}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/10 font-mono text-mist-100/80">
+              Family: {species.family}
+            </span>
+            {isThreatened ? (
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-canopy-950 font-bold">
+                NSW: {species.nsw_status}
+              </span>
+            ) : (
+              <span class="px-2.5 py-0.5 rounded-full bg-fern-500/20 text-fern-400 font-semibold">
+                {species.nsw_status}
+              </span>
+            )}
+            {species.is_big_scrub_endemic && (
+              <span class="px-2.5 py-0.5 rounded-full bg-basalt-600 text-white font-semibold">
+                Big Scrub Endemic
+              </span>
+            )}
+          </div>
+
+          <h1 class="mt-4 font-serif text-4xl sm:text-5xl font-bold text-white leading-tight">
+            {species.common_name}
+          </h1>
+          <p class="mt-1.5 font-serif italic text-xl text-mist-100/80">{species.scientific_name}</p>
+
+          {species.alternate_names && species.alternate_names.length > 0 && (
+            <p class="mt-2 text-xs text-mist-100/65">
+              Also known as: {species.alternate_names.join(' · ')}
+            </p>
+          )}
+
+          <p class="mt-5 text-base text-mist-100/85 leading-relaxed">{species.summary}</p>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            {species.kingdom === 'plantae' && (
+              <a
+                href={`/go/canopy-regen?from=species-hero&species=${species.slug}`}
+                rel="noopener"
+                class="px-5 py-3 rounded-xl bg-fern-500 hover:bg-fern-400 text-canopy-950 text-sm font-bold shadow-sm transition-colors"
+              >
+                Add to Your Property Regen Plan (Free in Canopy) &rarr;
+              </a>
+            )}
+            {species.consulting_bridge_slug === 'kpom' && (
+              <a
+                href={`/go/consulting-kpom?from=species-hero&species=${species.slug}`}
+                rel="noopener"
+                class="px-5 py-3 rounded-xl bg-basalt-600 hover:bg-basalt-500 text-white text-sm font-bold shadow-sm transition-colors"
+              >
+                Lismore Koala Habitat &amp; KPoM Advice &rarr;
+              </a>
+            )}
+            {species.shop_bridge_slug === 'macadamia' && (
+              <a
+                href={`/go/shop-macadamia?from=species-hero&species=${species.slug}`}
+                rel="noopener"
+                class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-canopy-950 text-sm font-bold shadow-sm transition-colors"
+              >
+                Taste Koonorigan Macadamias (Code FOREST15) &rarr;
+              </a>
+            )}
+            {species.shop_bridge_slug === 'mushrooms' && (
+              <a
+                href={`/go/shop-mushrooms?from=species-hero&species=${species.slug}`}
+                rel="noopener"
+                class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-canopy-950 text-sm font-bold shadow-sm transition-colors"
+              >
+                Shop Farm-Grown Gourmet Mushrooms &rarr;
+              </a>
+            )}
+          </div>
+        </div>
+
+        <!-- Right: Verified Peer-Reviewed Photograph -->
+        <div class="lg:col-span-6">
+          <figure class="rounded-2xl overflow-hidden border border-white/15 bg-canopy-900 shadow-lg">
+            {largeImg ? (
+              <img
+                src={largeImg}
+                alt={media?.alt_text || `${species.common_name} (${species.scientific_name})`}
+                class="w-full max-h-[430px] object-cover"
+              />
+            ) : (
+              <div class="aspect-[4/3] flex flex-col items-center justify-center p-8 text-center">
+                <p class="font-serif italic text-2xl text-white">{species.scientific_name}</p>
+                <p class="mt-2 text-xs text-mist-100/65">Verified botanical photo pending visual QA</p>
+              </div>
+            )}
+            {media && (
+              <figcaption class="px-4 py-2.5 bg-black/45 text-[11px] text-mist-100/80 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  Verified photo &copy; <strong>{media.photographer_name}</strong> ·{' '}
+                  <a href={media.license_url} target="_blank" rel="noopener noreferrer" class="underline hover:text-white">
+                    {media.license_code}
+                  </a>
+                </span>
+                <a href={media.source_url} target="_blank" rel="noopener noreferrer" class="text-fern-400 hover:underline">
+                  Source: {media.source_platform} &rarr;
+                </a>
+              </figcaption>
+            )}
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content & Ecological Data -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Left Column: Narrative & Food Web -->
+      <div class="lg:col-span-8 space-y-8">
+        <div class="rounded-2xl bg-white border border-mist-200 p-6 sm:p-8 prose-rainforest" set:html={renderSimpleMarkdown(species.description_md)} />
+
+        <!-- Food Web / Ecological Mutualisms -->
+        {species.relationships && species.relationships.length > 0 && (
+          <section class="rounded-2xl bg-white border border-mist-200 p-6 sm:p-8">
+            <p class="text-xs font-semibold uppercase tracking-widest text-canopy-700">Big Scrub Web of Life</p>
+            <h2 class="mt-1 font-serif text-2xl font-bold text-canopy-900">Ecological Connections &amp; Mutualisms</h2>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {species.relationships.map((rel) => (
+                <a
+                  href={`/species/${rel.target_slug}`}
+                  class="rounded-xl border border-mist-200 bg-mist-50/70 p-4 hover:border-canopy-600/50 transition-colors"
+                >
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-basalt-700">
+                    {rel.direction === 'outgoing'
+                      ? relLabel[rel.relationship_type] || rel.relationship_type
+                      : relLabelReverse[rel.relationship_type] || rel.relationship_type}
+                  </span>
+                  <p class="mt-1 font-serif text-lg font-bold text-canopy-900">{rel.target_common_name}</p>
+                  <p class="text-xs italic text-ink-500">{rel.target_scientific_name}</p>
+                  {rel.notes && <p class="mt-2 text-xs text-ink-700 leading-relaxed">{rel.notes}</p>}
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Seasonality Calendar (if populated) -->
+        {species.seasonality && Object.keys(species.seasonality).length > 0 && (
+          <section class="rounded-2xl bg-white border border-mist-200 p-6">
+            <h2 class="font-serif text-xl font-bold text-canopy-900">Big Scrub Seasonal Calendar</h2>
+            <div class="mt-4 space-y-3">
+              {Object.entries(species.seasonality).map(([phase, months]) => (
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-ink-500 mb-1.5 capitalize">{phase}</p>
+                  <div class="grid grid-cols-6 sm:grid-cols-12 gap-1">
+                    {MONTH_NAMES.map((m, idx) => {
+                      const active = months.includes(idx + 1);
+                      return (
+                        <span
+                          class={`text-center py-1 rounded text-[11px] font-mono ${
+                            active ? 'bg-canopy-800 text-white font-bold' : 'bg-mist-100 text-ink-500'
+                          }`}
+                        >
+                          {m}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <!-- Right Sidebar: Structured Traits & Remnant Sightings -->
+      <aside class="lg:col-span-4 space-y-5">
+        {species.flora && (
+          <div class="rounded-2xl bg-white border border-mist-200 p-6 space-y-3 text-sm">
+            <h2 class="font-serif text-xl font-bold text-canopy-900">Regeneration &amp; Growing Traits</h2>
+            <dl class="divide-y divide-mist-100 text-xs">
+              <div class="py-2 flex justify-between gap-2">
+                <dt class="text-ink-500">Rainforest Stratum</dt>
+                <dd class="font-semibold text-canopy-900 capitalize">{species.flora.stratum}</dd>
+              </div>
+              <div class="py-2 flex justify-between gap-2">
+                <dt class="text-ink-500">Succession Stage</dt>
+                <dd class="font-semibold text-canopy-900 capitalize">{species.flora.succession_stage}</dd>
+              </div>
+              <div class="py-2 flex justify-between gap-2">
+                <dt class="text-ink-500">Mature Dimensions</dt>
+                <dd class="font-semibold text-canopy-900">~{species.flora.height_m}m H &times; {species.flora.width_m}m W</dd>
+              </div>
+              <div class="py-2 flex justify-between gap-2">
+                <dt class="text-ink-500">Recommended Spacing</dt>
+                <dd class="font-semibold text-canopy-900">{species.flora.spacing_min_m}–{species.flora.spacing_max_m} m</dd>
+              </div>
+              <div class="py-2 flex justify-between gap-2">
+                <dt class="text-ink-500">Growth Rate</dt>
+                <dd class="font-semibold text-canopy-900 capitalize">{species.flora.growth_rate}</dd>
+              </div>
+              <div class="py-2 flex justify-between gap-2">
+                <dt class="text-ink-500">Myrtle Rust Risk</dt>
+                <dd class={`font-bold capitalize ${['high', 'critical'].includes(species.flora.myrtle_rust_risk) ? 'text-rose-700' : 'text-canopy-800'}`}>
+                  {species.flora.myrtle_rust_risk}
+                </dd>
+              </div>
+              <div class="py-2 flex justify-between gap-2">
+                <dt class="text-ink-500">Frost / Wind</dt>
+                <dd class="font-semibold text-canopy-900 capitalize">{species.flora.frost_tolerance} / {species.flora.wind_tolerance}</dd>
+              </div>
+              <div class="py-2">
+                <dt class="text-ink-500 mb-1">Preferred Landforms</dt>
+                <dd class="flex flex-wrap gap-1">
+                  {species.flora.landforms.map((lf) => (
+                    <span class="px-2 py-0.5 rounded bg-mist-100 text-canopy-900 capitalize">{lf.replace(/_/g, ' ')}</span>
+                  ))}
+                </dd>
+              </div>
+              <div class="py-2">
+                <dt class="text-ink-500 mb-1">Compatible Soils</dt>
+                <dd class="flex flex-wrap gap-1">
+                  {species.flora.soils.map((soil) => (
+                    <span class="px-2 py-0.5 rounded bg-mist-100 text-canopy-900 capitalize">{soil.replace(/_/g, ' ')}</span>
+                  ))}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        )}
+
+        {species.fauna && (
+          <div class="rounded-2xl bg-white border border-mist-200 p-6 space-y-3 text-sm">
+            <h2 class="font-serif text-xl font-bold text-canopy-900">Habitat &amp; Ecology Profile</h2>
+            <dl class="divide-y divide-mist-100 text-xs">
+              <div class="py-2 flex justify-between gap-2">
+                <dt class="text-ink-500">Activity Pattern</dt>
+                <dd class="font-semibold text-canopy-900 capitalize">{species.fauna.activity_pattern}</dd>
+              </div>
+              <div class="py-2 flex justify-between gap-2">
+                <dt class="text-ink-500">Primary Stratum</dt>
+                <dd class="font-semibold text-canopy-900">{species.fauna.habitat_stratum}</dd>
+              </div>
+              <div class="py-2">
+                <dt class="text-ink-500 mb-1">Diet &amp; Guild</dt>
+                <dd class="font-semibold text-canopy-900">{species.fauna.diet_guild}</dd>
+              </div>
+              {species.fauna.call_description && (
+                <div class="py-2">
+                  <dt class="text-ink-500 mb-1">Distinctive Call</dt>
+                  <dd class="text-ink-700 leading-relaxed">{species.fauna.call_description}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        )}
+
+        <!-- Where to See It (With Strict Sensitive Species Geoprivacy) -->
+        <div class="rounded-2xl bg-white border border-mist-200 p-6 space-y-3">
+          <h2 class="font-serif text-lg font-bold text-canopy-900">Where to See It in the Big Scrub</h2>
+          {species.is_sensitive_location ? (
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-950 leading-relaxed">
+              <strong>NSW Geoprivacy Protection Active:</strong> Because this species is sensitive to poaching or habitat
+              disturbance, exact wild coordinates are generalized to the broader Northern Rivers / Big Scrub bioregion.
+            </div>
+          ) : remnantsHere.length > 0 ? (
+            <ul class="space-y-2 text-xs">
+              {remnantsHere.map((r) => (
+                <li>
+                  <a href={`/visit/${r.slug}`} class="flex items-center justify-between p-2.5 rounded-xl bg-mist-50 hover:bg-mist-100 border border-mist-200">
+                    <span class="font-semibold text-canopy-900">{r.name}</span>
+                    <span class="text-canopy-700">&rarr;</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="text-xs text-ink-700 leading-relaxed">
+              Occurs across suitable lowland subtropical rainforest remnants and regenerating gullies between Lismore,
+              Alstonville, Byron Bay, and Nightcap National Park.
+            </p>
+          )}
+        </div>
+      </aside>
+    </div>
+
+    <!-- Contextual Conversion Cards Matched to This Species -->
+    <div class="space-y-6">
+      {species.shop_bridge_slug === 'macadamia' && (
+        <ConversionBanner variant="shop-macadamia" source={`species-${species.slug}`} speciesSlug={species.slug} />
+      )}
+      {species.shop_bridge_slug === 'mushrooms' && (
+        <ConversionBanner variant="shop-mushrooms" source={`species-${species.slug}`} speciesSlug={species.slug} />
+      )}
+      {species.consulting_bridge_slug === 'kpom' ? (
+        <ConversionBanner variant="consulting-kpom" source={`species-${species.slug}`} speciesSlug={species.slug} />
+      ) : isThreatened ? (
+        <ConversionBanner variant="consulting-vmp" source={`species-${species.slug}`} speciesSlug={species.slug} />
+      ) : null}
+      <ConversionBanner
+        variant="canopy"
+        source={`species-${species.slug}`}
+        speciesSlug={species.slug}
+        speciesName={species.kingdom === 'plantae' ? species.common_name : undefined}
+      />
+    </div>
+
+    <!-- Related Species in Same Group -->
+    {relatedSameGroup.length > 0 && (
+      <section>
+        <h2 class="font-serif text-2xl font-bold text-canopy-900 mb-4">
+          More {TAXON_GROUP_LABELS[species.taxon_group]} of the Big Scrub
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {relatedSameGroup.map((rel) => (
+            <a href={`/species/${rel.slug}`} class="rounded-xl bg-white border border-mist-200 p-4 hover:border-canopy-600/50 transition-colors">
+              <p class="font-serif font-bold text-canopy-900">{rel.common_name}</p>
+              <p class="text-xs italic text-ink-500 mt-0.5">{rel.scientific_name}</p>
+              <p class="mt-2 text-xs text-ink-700 line-clamp-2">{rel.summary}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

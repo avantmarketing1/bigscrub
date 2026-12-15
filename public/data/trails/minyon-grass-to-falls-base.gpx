@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Minyon Grass to Waterfall Base Walk</name>
+    <desc>A shorter, easier approach to the base of Minyon Falls starting from the Minyon Grass picnic area—skimming through moist palm gullies without the steep cliffside ascent of the full loop.</desc>
+  </metadata>
+  <trk>
+    <name>Minyon Grass to Waterfall Base Walk</name>
+    <trkseg>
+      <trkpt lat="-28.6251" lon="153.3878"></trkpt>
+      <trkpt lat="-28.6222" lon="153.3861"></trkpt>
+      <trkpt lat="-28.6194" lon="153.3846"></trkpt>
+      <trkpt lat="-28.6164" lon="153.3841"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

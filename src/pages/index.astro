@@ -1,0 +1,279 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConversionBanner from '../components/ConversionBanner.astro';
+import BigScrubMap from '../components/BigScrubMap';
+import RegenMatcherWidget from '../components/RegenMatcherWidget';
+import { getCatalog, speciesThumbUrl } from '../lib/catalog';
+import { TAXON_GROUP_LABELS } from '../data/types';
+
+const catalog = getCatalog();
+const keystoneSpecies = catalog.species.filter((s) => s.is_keystone && s.media.length > 0).slice(0, 6);
+const fallbackSpecies = keystoneSpecies.length >= 6 ? keystoneSpecies : catalog.species.slice(0, 6);
+const featuredTrails = catalog.trails.slice(0, 4);
+
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'The Big Scrub Rainforest Showcase',
+  url: 'https://bigscrub.com.au',
+  description:
+    'Comprehensive guide to the Big Scrub lowland subtropical rainforest in North-East NSW: history, ecological importance, interactive maps, visitor guides, hiking trails, regeneration advice, and verified native flora & fauna database.',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: 'https://bigscrub.com.au/species?q={search_term_string}',
+    'query-input': 'required name=search_term_string',
+  },
+};
+---
+
+<BaseLayout
+  title="The Big Scrub Rainforest NSW · History, Maps, Trails, Regen & Native Species Database"
+  description="Explore Australia's legendary lowland subtropical rainforest in North-East NSW. Interactive Big Scrub maps, Victoria Park & Booyong visitor guides, hiking trails, bush regeneration advice, and a verified database of native flora, fauna & fungi."
+  canonicalPath="/"
+  leaflet={true}
+  jsonLd={homeSchema}
+>
+  <!-- Editorial Hero -->
+  <section class="relative overflow-hidden bg-canopy-950 text-mist-50">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(62,138,99,0.28),_transparent_55%),radial-gradient(ellipse_at_bottom_left,_rgba(147,77,51,0.22),_transparent_50%)]" />
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28">
+      <div class="max-w-3xl">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide bg-fern-500/15 text-fern-400 border border-fern-500/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-fern-400" />
+          Critically Endangered Ecological Community · North-East NSW
+        </span>
+
+        <h1 class="mt-5 font-serif text-4xl sm:text-6xl font-bold leading-[1.06] text-white">
+          The Big Scrub Rainforest
+          <span class="block italic font-normal text-mist-100/85 mt-1">Australia’s Ancient Lowland Sanctuary</span>
+        </h1>
+
+        <p class="mt-6 text-base sm:text-lg text-mist-100/80 leading-relaxed max-w-2xl">
+          Once a continuous <strong>75,000-hectare</strong> Gondwanan subtropical rainforest blanketing the red volcanic
+          soils between Lismore, Byron Bay, and Ballina—today less than <strong>1%</strong> survives across scattered
+          sanctuaries. Discover its living flora and fauna, walk its remnant trails, and help bring it back on your own land.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="/species"
+            class="px-6 py-3.5 rounded-xl bg-fern-500 hover:bg-fern-400 text-canopy-950 font-bold text-sm shadow-sm transition-colors"
+          >
+            Explore Native Species Database ({catalog.stats.total_species}+) &rarr;
+          </a>
+          <a
+            href="/maps"
+            class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/15 transition-colors"
+          >
+            Interactive Remnant Map
+          </a>
+          <a
+            href="/regeneration"
+            class="px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-mist-100 font-semibold text-sm border border-white/15 transition-colors"
+          >
+            Regenerate Your Land
+          </a>
+        </div>
+      </div>
+
+      <!-- Impact Stats Bar -->
+      <div class="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
+          <p class="font-serif text-3xl sm:text-4xl font-bold text-white">75,000 ha</p>
+          <p class="mt-1 text-xs uppercase tracking-wider text-fern-400 font-semibold">Historic Pre-1840s Extent</p>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
+          <p class="font-serif text-3xl sm:text-4xl font-bold text-amber-300">&lt;1%</p>
+          <p class="mt-1 text-xs uppercase tracking-wider text-mist-100/75 font-semibold">Original Canopy Remaining</p>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
+          <p class="font-serif text-3xl sm:text-4xl font-bold text-white">{catalog.stats.total_species}+</p>
+          <p class="mt-1 text-xs uppercase tracking-wider text-fern-400 font-semibold">Documented Native Species Here</p>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
+          <p class="font-serif text-3xl sm:text-4xl font-bold text-white">{catalog.stats.trails_count}</p>
+          <p class="mt-1 text-xs uppercase tracking-wider text-mist-100/75 font-semibold">Mapped Trails &amp; Remnant Guides</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 Core Pillars Navigation Grid -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-canopy-700">Complete Field Showcase</p>
+        <h2 class="mt-1 font-serif text-3xl sm:text-4xl font-bold text-canopy-900">Everything About the Big Scrub</h2>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {[
+        {
+          href: '/history',
+          tag: 'Deep Time → Today',
+          title: 'History & Gondwanan Origins',
+          desc: 'From the 23-million-year-old Tweed Shield Volcano and Bundjalung stewardship to the 19th-century cedar clearing and modern genetic rescue.',
+        },
+        {
+          href: '/importance',
+          tag: 'Critically Endangered',
+          title: 'Why the Big Scrub Matters',
+          desc: 'Over 100 threatened plants and animals, ancient Gondwanan lineages, keystone fruit-dove mutualisms, and Wilsons River watershed resilience.',
+        },
+        {
+          href: '/maps',
+          tag: 'Interactive Satellite',
+          title: 'Historic Extent & Remnant Maps',
+          desc: 'Compare the 75,000 ha original footprint against today’s surviving sanctuaries, nature reserves, and rainforest walking tracks.',
+        },
+        {
+          href: '/visit',
+          tag: '10 Sanctuaries',
+          title: 'Visitor Guides & Remnants',
+          desc: 'Practical guides to Victoria Park, Booyong, Boatharbour, Rocky Creek Dam, Minyon Falls, Protesters Falls, and Wilson Nature Reserve.',
+        },
+        {
+          href: '/trails',
+          tag: 'Offline GPX & Alerts',
+          title: 'Hiking Trails Directory',
+          desc: 'From wheelchair-accessible 350 m boardwalks under Strangler Figs to 7.5 km waterfall gorge loops with downloadable GPX tracks.',
+        },
+        {
+          href: '/regeneration',
+          tag: 'For Rural Landowners',
+          title: 'Regeneration & Bushcare Advice',
+          desc: 'Staged Camphor Laurel & Lantana control, Myrtle Rust resilience, native species matching, Council VMPs, and free Canopy property planning.',
+        },
+      ].map((card) => (
+        <a
+          href={card.href}
+          class="group rounded-2xl bg-white border border-mist-200 p-6 hover:border-canopy-600/50 hover:shadow-md transition-all flex flex-col"
+        >
+          <span class="text-xs font-semibold uppercase tracking-wider text-basalt-700">{card.tag}</span>
+          <h3 class="mt-2 font-serif text-xl font-bold text-canopy-900 group-hover:text-canopy-700 transition-colors">
+            {card.title}
+          </h3>
+          <p class="mt-2.5 text-sm text-ink-700 leading-relaxed flex-1">{card.desc}</p>
+          <span class="mt-4 inline-flex items-center text-sm font-semibold text-canopy-700 group-hover:translate-x-1 transition-transform">
+            Explore &rarr;
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Flagship Species Showcase -->
+  <section class="bg-mist-100/75 border-y border-mist-200 py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-canopy-700">Peer-Verified Biodiversity Archive</p>
+          <h2 class="mt-1 font-serif text-3xl sm:text-4xl font-bold text-canopy-900">Keystone Flora &amp; Fauna of the Big Scrub</h2>
+          <p class="mt-2 text-sm text-ink-700 max-w-2xl">
+            Every photograph is sourced from peer-verified CC-BY / CC0 scientific records (zero AI-generated ID images), complete with ecological food-web links and regeneration traits.
+          </p>
+        </div>
+        <a href="/species" class="px-4 py-2.5 rounded-xl bg-canopy-900 hover:bg-canopy-800 text-white text-sm font-semibold transition-colors">
+          Browse All {catalog.stats.total_species} Species &rarr;
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {fallbackSpecies.map((sp) => {
+          const thumb = speciesThumbUrl(sp);
+          return (
+            <a
+              href={`/species/${sp.slug}`}
+              class="group rounded-2xl overflow-hidden bg-white border border-mist-200 hover:shadow-md transition-all flex flex-col"
+            >
+              <div class="relative aspect-[4/3] bg-canopy-950 overflow-hidden">
+                {thumb ? (
+                  <img
+                    src={thumb}
+                    alt={`${sp.common_name} (${sp.scientific_name})`}
+                    loading="lazy"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div class="w-full h-full flex items-center justify-center text-mist-100/70 font-serif italic p-4">
+                    {sp.scientific_name}
+                  </div>
+                )}
+                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-canopy-950/80 text-white backdrop-blur-sm">
+                  {TAXON_GROUP_LABELS[sp.taxon_group]}
+                </span>
+                {sp.nsw_status !== 'Least Concern' && (
+                  <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-950 border border-amber-300">
+                    {sp.nsw_status}
+                  </span>
+                )}
+              </div>
+              <div class="p-5 flex-1 flex flex-col">
+                <h3 class="font-serif text-lg font-bold text-canopy-900 group-hover:text-canopy-700">{sp.common_name}</h3>
+                <p class="text-xs italic text-ink-500">{sp.scientific_name}</p>
+                <p class="mt-2.5 text-sm text-ink-700 line-clamp-2 flex-1">{sp.summary}</p>
+                <span class="mt-3 text-xs font-semibold text-canopy-700">Read full species profile &rarr;</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Map Preview -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-canopy-700">Interactive Cartography</p>
+        <h2 class="mt-1 font-serif text-3xl sm:text-4xl font-bold text-canopy-900">Historic Extent vs Surviving Remnants</h2>
+        <p class="mt-2 text-sm text-ink-700 max-w-2xl">
+          Toggle the pre-1840s 75,000-hectare basalt rainforest footprint against today’s surviving public reserves and walking trails.
+        </p>
+      </div>
+      <a href="/maps" class="text-sm font-semibold text-canopy-700 hover:underline">Open Full-Screen Map &rarr;</a>
+    </div>
+
+    <BigScrubMap client:visible remnants={catalog.remnants} trails={catalog.trails} heightClass="h-[460px]" />
+  </section>
+
+  <!-- Featured Hiking Trails Strip -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-canopy-700">Walk Beneath the Canopy</p>
+        <h2 class="mt-1 font-serif text-3xl font-bold text-canopy-900">Signature Big Scrub Hiking Trails</h2>
+      </div>
+      <a href="/trails" class="text-sm font-semibold text-canopy-700 hover:underline">All {catalog.trails.length} Trails &amp; GPX &rarr;</a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      {featuredTrails.map((tr) => (
+        <a
+          href={`/trails/${tr.slug}`}
+          class="rounded-2xl bg-white border border-mist-200 p-5 hover:border-canopy-600/50 hover:shadow-md transition-all flex flex-col"
+        >
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-canopy-800 border border-emerald-200">{tr.grade}</span>
+            <span class="font-mono text-ink-500">{tr.distance_km} km · {tr.duration_min} min</span>
+          </div>
+          <h3 class="mt-3 font-serif text-lg font-bold text-canopy-900 leading-snug">{tr.name}</h3>
+          <p class="mt-2 text-xs text-ink-700 line-clamp-3 flex-1 leading-relaxed">{tr.description_md}</p>
+          <span class="mt-4 text-xs font-semibold text-canopy-700">Trail map &amp; species &rarr;</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Interactive Property Regen Matcher Lead Magnet -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+    <RegenMatcherWidget client:visible />
+  </section>
+
+  <!-- Consulting & Farm Shop Natural Bridges -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <ConversionBanner variant="consulting-vmp" source="home-consulting" />
+    <ConversionBanner variant="shop-macadamia" source="home-shop" />
+  </section>
+</BaseLayout>

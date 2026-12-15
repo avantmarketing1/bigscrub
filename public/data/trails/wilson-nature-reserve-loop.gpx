@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Wilson Nature Reserve Bushland Loop</name>
+    <desc>Winds gently through East Lismore’s 27-hectare rainforest and hoop-pine dry-rainforest remnant—a living showcase of community bush regeneration and urban koala habitat.</desc>
+  </metadata>
+  <trk>
+    <name>Wilson Nature Reserve Bushland Loop</name>
+    <trkseg>
+      <trkpt lat="-28.8214" lon="153.2974"></trkpt>
+      <trkpt lat="-28.8206" lon="153.2994"></trkpt>
+      <trkpt lat="-28.8221" lon="153.3012"></trkpt>
+      <trkpt lat="-28.8235" lon="153.2991"></trkpt>
+      <trkpt lat="-28.8214" lon="153.2974"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Protesters Falls Walking Track</name>
+    <desc>Follow the lush Bangalow Palm-lined gorge of Terania Creek to the base of Protesters Falls—commemorating the landmark 1979 conservation victory that saved NSW’s rainforests. Strictly no swimming to protect the Endangered Fleay’s Barred Frog.</desc>
+  </metadata>
+  <trk>
+    <name>Protesters Falls Walking Track</name>
+    <trkseg>
+      <trkpt lat="-28.5697" lon="153.3069"></trkpt>
+      <trkpt lat="-28.5681" lon="153.3081"></trkpt>
+      <trkpt lat="-28.5665" lon="153.3095"></trkpt>
+      <trkpt lat="-28.5652" lon="153.3106"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

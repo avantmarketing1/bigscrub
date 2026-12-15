@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BigScrubMap from '../components/BigScrubMap';
+import ConversionBanner from '../components/ConversionBanner.astro';
+import { getCatalog } from '../lib/catalog';
+
+const catalog = getCatalog();
+---
+
+<BaseLayout
+  title="Big Scrub Rainforest Maps · Historic 75,000 ha Extent, Remnants & Trails"
+  description="Interactive satellite and topographic map of the Big Scrub Rainforest in North-East NSW. Compare the historic 75,000 ha basalt footprint against surviving remnants and hiking trails."
+  canonicalPath="/maps"
+  leaflet={true}
+>
+  <section class="bg-canopy-950 text-mist-50 py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Interactive Geographic Explorer</p>
+      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Rainforest Maps</h1>
+      <p class="mt-4 text-base text-mist-100/80 max-w-3xl leading-relaxed">
+        Explore the dramatic contrast between the pre-1840s <strong>75,000-hectare Big Scrub plateau</strong> (stretching
+        between Lismore, Alstonville, Ballina, Byron Bay, Bangalow, and Dunoon) and today’s scattered surviving sanctuaries
+        and adjacent Gondwana World Heritage parks. Click any marker or trail line for full guides.
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+    <BigScrubMap client:load remnants={catalog.remnants} trails={catalog.trails} heightClass="h-[600px]" />
+
+    <!-- Quick Jump Grid of All Mapped Remnants -->
+    <div>
+      <h2 class="font-serif text-2xl font-bold text-canopy-900 mb-4">Mapped Remnants &amp; Sanctuaries</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {catalog.remnants.map((r) => (
+          <a href={`/visit/${r.slug}`} class="rounded-xl bg-white border border-mist-200 p-4 hover:border-canopy-600/50 transition-colors">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class={`font-semibold px-2 py-0.5 rounded-full ${r.public_access === 'open' ? 'bg-emerald-50 text-canopy-800' : 'bg-amber-100 text-amber-900'}`}>
+                {r.public_access === 'open' ? 'Public Access' : 'Conservation Sanctuary'}
+              </span>
+              <span class="font-mono text-ink-500">{r.area_ha} ha</span>
+            </div>
+            <h3 class="mt-2 font-serif text-lg font-bold text-canopy-900">{r.name}</h3>
+            <p class="text-xs text-ink-500">{r.suburb} · {r.lga}</p>
+            <p class="mt-2 text-xs text-ink-700 line-clamp-2">{r.summary}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <ConversionBanner variant="canopy" source="maps-canopy" />
+      <ConversionBanner variant="consulting-rural" source="maps-consulting" />
+    </div>
+  </section>
+</BaseLayout>

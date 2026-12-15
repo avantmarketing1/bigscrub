@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="bigscrub.com.au" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>Victoria Park Big Scrub Boardwalk</name>
+    <desc>An effortless, wheelchair- and pram-accessible elevated timber boardwalk threading directly through old-growth Big Scrub rainforest. Ideal for all ages, botanical photography, and quiet morning birdwatching beneath 35-metre Strangler Figs and White Booyongs.</desc>
+  </metadata>
+  <trk>
+    <name>Victoria Park Big Scrub Boardwalk</name>
+    <trkseg>
+      <trkpt lat="-28.9022" lon="153.4117"></trkpt>
+      <trkpt lat="-28.9019" lon="153.4123"></trkpt>
+      <trkpt lat="-28.9024" lon="153.4129"></trkpt>
+      <trkpt lat="-28.9031" lon="153.4125"></trkpt>
+      <trkpt lat="-28.9029" lon="153.4118"></trkpt>
+      <trkpt lat="-28.9022" lon="153.4117"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

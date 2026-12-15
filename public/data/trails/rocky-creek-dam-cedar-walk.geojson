@@ -1,0 +1,44 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "rocky-creek-dam-cedar-walk",
+        "name": "Rocky Creek Dam Cedar Walk",
+        "distance_km": 1.8,
+        "grade": "Grade 2",
+        "remnant_slug": "rocky-creek-dam"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            153.3444,
+            -28.6378
+          ],
+          [
+            153.3458,
+            -28.6365
+          ],
+          [
+            153.3474,
+            -28.6358
+          ],
+          [
+            153.3481,
+            -28.6374
+          ],
+          [
+            153.3461,
+            -28.6386
+          ],
+          [
+            153.3444,
+            -28.6378
+          ]
+        ]
+      }
+    }
+  ]
+}

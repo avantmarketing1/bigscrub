@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found · The Big Scrub Rainforest"
+  description="The page you are looking for could not be found on bigscrub.com.au."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 py-24 text-center">
+    <p class="font-mono text-xs font-bold uppercase tracking-widest text-basalt-700">404 · Off the Trail</p>
+    <h1 class="mt-3 font-serif text-4xl font-bold text-canopy-900">This Trail Doesn’t Exist Yet</h1>
+    <p class="mt-4 text-base text-ink-700">
+      Head back to the Big Scrub canopy showcase, search our native species database, or open the interactive remnant map.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="/" class="px-5 py-3 rounded-xl bg-canopy-900 text-white text-sm font-semibold">Home Showcase</a>
+      <a href="/species" class="px-5 py-3 rounded-xl bg-mist-100 text-canopy-900 text-sm font-semibold border border-mist-200">Species Database</a>
+      <a href="/maps" class="px-5 py-3 rounded-xl bg-mist-100 text-canopy-900 text-sm font-semibold border border-mist-200">Interactive Maps</a>
+    </div>
+  </section>
+</BaseLayout>
