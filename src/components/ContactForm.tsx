@@ -64,7 +64,7 @@ export default function ContactForm() {
     <div className="rounded-2xl bg-white border border-mist-200 p-6 sm:p-8 shadow-sm">
       <h2 className="font-serif text-2xl font-bold text-canopy-900">Send Us a Message</h2>
       <p className="mt-1.5 text-sm text-ink-500">
-        Questions about Big Scrub flora &amp; fauna, trail updates, land regeneration, or Council VMPs? Drop us a note below and Luke from Field to Forest Farm (Koonorigan NSW) will reply directly.
+        Fill out the form below and we&apos;ll get back to you as soon as possible.
       </p>
 
       {success ? (

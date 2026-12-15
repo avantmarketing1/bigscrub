@@ -718,7 +718,7 @@ app.post('/api/contact', async (c) => {
 
   return c.json({
     ok: true,
-    message: `Thanks, ${name}! Your message has been sent to the Big Scrub & Field to Forest team. We'll reply to ${email} shortly.`,
+    message: `Thanks, ${name}! Your message has been sent. We'll reply to ${email} shortly.`,
   });
 });
 
