@@ -14,7 +14,7 @@ const {
   title,
   description,
   canonicalPath = Astro.url.pathname,
-  ogImage = 'https://bigscrub.com.au/og-bigscrub.svg',
+  ogImage = 'https://bigscrub.com.au/hero-bigscrub.webp',
   jsonLd,
   leaflet = false,
 } = Astro.props;
@@ -36,7 +36,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
 <!doctype html>
-<html lang="en-AU">
+<html lang="en-AU" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -45,7 +45,23 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#122b22" />
+    <meta name="theme-color" content="#0c1d17" />
+
+    <!-- Default to Dark Mode before first paint unless user explicitly selected Light Mode -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('bigscrub-theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="The Big Scrub Rainforest · NSW" />
@@ -76,7 +92,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     ))}
   </head>
 
-  <body class="min-h-screen flex flex-col bg-mist-50 text-ink-900">
+  <body class="min-h-screen flex flex-col bg-mist-50 text-ink-900 transition-colors duration-200">
     <!-- Top Cultural & Ecosystem Ribbon -->
     <div class="bg-canopy-950 text-mist-100/85 text-xs border-b border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -100,7 +116,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <header class="sticky top-0 z-40 bg-mist-50/92 backdrop-blur-md border-b border-mist-200/90">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <a href="/" class="flex items-center gap-2.5 group shrink-0">
-          <span class="w-9 h-9 rounded-xl bg-canopy-900 text-mist-50 flex items-center justify-center shadow-sm group-hover:bg-canopy-800 transition-colors">
+          <span class="w-9 h-9 rounded-xl bg-canopy-900 dark:bg-canopy-800 text-mist-50 flex items-center justify-center shadow-sm group-hover:bg-canopy-700 transition-colors">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
               <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
@@ -121,7 +137,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
                 class:list={[
                   'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                   active
-                    ? 'bg-canopy-900 text-mist-50'
+                    ? 'bg-canopy-900 dark:bg-fern-500/20 text-mist-50 dark:text-emerald-300'
                     : 'text-ink-700 hover:bg-mist-100 hover:text-canopy-900',
                 ]}
               >
@@ -132,10 +148,60 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         </nav>
 
         <div class="flex items-center gap-2">
+          <!-- Dark / Light Mode Toggle Icon -->
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            aria-label="Switch colour theme"
+            title="Switch between Dark and Light mode"
+            class="p-2 rounded-lg border border-mist-200 text-ink-700 hover:bg-mist-100 hover:text-canopy-900 transition-colors cursor-pointer"
+          >
+            <!-- Sun icon (shown in Dark Mode to switch to Light) -->
+            <svg
+              id="icon-sun"
+              class="hidden dark:block"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <!-- Moon icon (shown in Light Mode to switch to Dark) -->
+            <svg
+              id="icon-moon"
+              class="block dark:hidden"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+
           <a
             href="/go/canopy-regen?from=header-cta"
             rel="noopener"
-            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-canopy-700 hover:bg-canopy-800 text-white text-sm font-semibold shadow-sm transition-colors"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-canopy-700 hover:bg-canopy-600 dark:bg-fern-500 dark:hover:bg-fern-400 text-white dark:text-canopy-950 text-sm font-semibold shadow-sm transition-colors"
           >
             Plan Your Land
           </a>
@@ -174,7 +240,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         <a
           href="/go/canopy-regen?from=mobile-menu"
           rel="noopener"
-          class="block mt-2 text-center px-4 py-2.5 rounded-lg bg-canopy-700 text-white text-sm font-semibold"
+          class="block mt-2 text-center px-4 py-2.5 rounded-lg bg-canopy-700 dark:bg-fern-500 text-white dark:text-canopy-950 text-sm font-semibold"
         >
           Free Big Scrub Regen Planner (Canopy)
         </a>
@@ -256,11 +322,21 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       </div>
 
       <div class="border-t border-white/10 py-5 text-center text-xs text-mist-100/55 px-4">
-        &copy; {new Date().getFullYear()} bigscrub.com.au · Biodiversity media peer-verified under CC-BY / CC-BY-SA / CC0 licenses · Hosted on Cloudflare Edge.
+        &copy; {new Date().getFullYear()} bigscrub.com.au · Biodiversity media peer-verified under CC-BY / CC-BY-SA / CC0 licenses.
       </div>
     </footer>
 
     <script is:inline>
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('bigscrub-theme', isDark ? 'dark' : 'light');
+          } catch (e) {}
+        });
+      }
+
       const btn = document.getElementById('mobile-menu-btn');
       const menu = document.getElementById('mobile-menu');
       if (btn && menu) {

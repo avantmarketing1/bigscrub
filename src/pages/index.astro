@@ -33,10 +33,18 @@ const homeSchema = {
   leaflet={true}
   jsonLd={homeSchema}
 >
-  <!-- Editorial Hero -->
+  <!-- Editorial Hero with AI Big Scrub Rainforest Artwork -->
   <section class="relative overflow-hidden bg-canopy-950 text-mist-50">
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(62,138,99,0.28),_transparent_55%),radial-gradient(ellipse_at_bottom_left,_rgba(147,77,51,0.22),_transparent_50%)]" />
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28">
+    <img
+      src="/hero-bigscrub.webp"
+      alt="The Big Scrub lowland subtropical rainforest canopy in North-East NSW with ancient buttressed Strangler Figs, White Booyongs, Bird's Nest Ferns, and Bangalow Palms bathed in golden dawn mist"
+      fetchpriority="high"
+      decoding="async"
+      class="absolute inset-0 w-full h-full object-cover object-center opacity-70 scale-[1.01]"
+    />
+    <div class="absolute inset-0 bg-gradient-to-r from-canopy-950/95 via-canopy-950/75 to-canopy-950/35" />
+    <div class="absolute inset-0 bg-gradient-to-t from-canopy-950 via-transparent to-canopy-950/45" />
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-18 sm:py-26 lg:py-32">
       <div class="max-w-3xl">
         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide bg-fern-500/15 text-fern-400 border border-fern-500/30">
           <span class="w-1.5 h-1.5 rounded-full bg-fern-400" />

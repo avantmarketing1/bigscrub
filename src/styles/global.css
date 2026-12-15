@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-canopy-950: #0c1d17;
@@ -31,12 +32,163 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  html.dark {
+    color-scheme: dark;
+    background-color: #08130f;
+    color: #ecf3ee;
+  }
+
   h1, h2, h3, h4 {
     font-family: var(--font-serif);
     letter-spacing: -0.02em;
   }
 }
 
+/* ═══ Deep Rainforest Dark Mode Surface & Contrast System ═══ */
+html.dark body {
+  background-color: #08130f;
+  color: #ecf3ee;
+}
+
+html.dark .bg-mist-50,
+html.dark .bg-mist-50\/92,
+html.dark .bg-mist-50\/70,
+html.dark .bg-mist-50\/60,
+html.dark .bg-mist-50\/40 {
+  background-color: #0c1b15;
+}
+
+html.dark header.bg-mist-50\/92 {
+  background-color: rgba(8, 19, 15, 0.9);
+}
+
+html.dark .bg-white {
+  background-color: #10221b;
+}
+
+html.dark .bg-mist-100,
+html.dark .bg-mist-100\/75 {
+  background-color: #132820;
+}
+
+html.dark .bg-mist-200,
+html.dark .hover\:bg-mist-100:hover,
+html.dark .hover\:bg-mist-200:hover,
+html.dark .hover\:bg-mist-50:hover {
+  background-color: #1a352b;
+}
+
+html.dark .border-mist-100,
+html.dark .border-mist-200,
+html.dark .border-mist-200\/90,
+html.dark .divide-mist-100 > :not(:last-child) {
+  border-color: #1e3a30;
+}
+
+html.dark .text-ink-900 {
+  color: #f0f6f2;
+}
+
+html.dark .text-ink-700 {
+  color: #c2d4ca;
+}
+
+html.dark .text-ink-500 {
+  color: #8ca69a;
+}
+
+html.dark .text-canopy-900 {
+  color: #eef6f1;
+}
+
+html.dark .text-canopy-800 {
+  color: #86efac;
+}
+
+html.dark .text-canopy-700 {
+  color: #6ee7b7;
+}
+
+html.dark .text-basalt-700 {
+  color: #f2a985;
+}
+
+/* Jewel-toned dark badges, banners, and notices */
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+html.dark .border-emerald-200 {
+  border-color: rgba(52, 211, 153, 0.3);
+}
+html.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.22);
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgba(180, 83, 9, 0.16);
+}
+html.dark .bg-amber-100 {
+  background-color: rgba(217, 119, 6, 0.24);
+}
+html.dark .border-amber-200,
+html.dark .border-amber-300 {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+html.dark .text-amber-900,
+html.dark .text-amber-950 {
+  color: #fde68a;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-100 {
+  background-color: rgba(225, 29, 72, 0.2);
+}
+html.dark .border-rose-200,
+html.dark .border-rose-300 {
+  border-color: rgba(251, 113, 133, 0.38);
+}
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-900 {
+  color: #fecdd3;
+}
+
+html.dark .bg-red-100 {
+  background-color: rgba(220, 38, 38, 0.25);
+}
+html.dark .border-red-300 {
+  border-color: rgba(248, 113, 113, 0.4);
+}
+html.dark .text-red-900 {
+  color: #fecaca;
+}
+
+/* Form controls in dark mode */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #0b1914;
+  border-color: #244539;
+  color: #f0f6f2;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #7b9689;
+}
+
+/* Leaflet map popups in dark mode */
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip {
+  background-color: #10221b;
+  color: #ecf3ee;
+  border: 1px solid #244539;
+}
+html.dark .leaflet-popup-content a {
+  color: #6ee7b7 !important;
+}
+
+/* Prose typography */
 .prose-rainforest h3 {
   font-family: var(--font-serif);
   font-size: 1.35rem;
@@ -46,10 +198,19 @@
   margin-bottom: 0.65rem;
 }
 
+html.dark .prose-rainforest h3 {
+  color: #eef6f1;
+}
+
 .prose-rainforest p {
   line-height: 1.75;
   color: var(--color-ink-700);
   margin-bottom: 1rem;
+}
+
+html.dark .prose-rainforest p,
+html.dark .prose-rainforest ul {
+  color: #c2d4ca;
 }
 
 .prose-rainforest ul {
@@ -66,4 +227,8 @@
 
 .prose-rainforest strong {
   color: var(--color-canopy-900);
+}
+
+html.dark .prose-rainforest strong {
+  color: #ffffff;
 }
