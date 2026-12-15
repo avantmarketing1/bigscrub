@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import BigScrubMap from '../components/BigScrubMap';
 import ConversionBanner from '../components/ConversionBanner.astro';
 import { getCatalog } from '../lib/catalog';
@@ -11,19 +12,22 @@ const catalog = getCatalog();
   title="Big Scrub Rainforest Maps · Historic 75,000 ha Extent, Remnants & Trails"
   description="Interactive satellite and topographic map of the Big Scrub Rainforest in North-East NSW. Compare the historic 75,000 ha basalt footprint against surviving remnants and hiking trails."
   canonicalPath="/maps"
+  ogImage="https://bigscrub.com.au/hero-maps.webp"
   leaflet={true}
 >
-  <section class="bg-canopy-950 text-mist-50 py-14">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Interactive Geographic Explorer</p>
-      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Rainforest Maps</h1>
-      <p class="mt-4 text-base text-mist-100/80 max-w-3xl leading-relaxed">
-        Explore the dramatic contrast between the pre-1840s <strong>75,000-hectare Big Scrub plateau</strong> (stretching
-        between Lismore, Alstonville, Ballina, Byron Bay, Bangalow, and Dunoon) and today’s scattered surviving sanctuaries
-        and adjacent Gondwana World Heritage parks. Click any marker or trail line for full guides.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    image="/hero-maps.webp"
+    alt="Aerial vista overlooking the emerald volcanic plateau and rainforest river valleys of the Big Scrub in North-East NSW"
+    paddingClass="py-14 sm:py-18"
+  >
+    <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Interactive Geographic Explorer</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Rainforest Maps</h1>
+    <p class="mt-4 text-base text-mist-100/85 max-w-3xl leading-relaxed">
+      Explore the dramatic contrast between the pre-1840s <strong>75,000-hectare Big Scrub plateau</strong> (stretching
+      between Lismore, Alstonville, Ballina, Byron Bay, Bangalow, and Dunoon) and today’s scattered surviving sanctuaries
+      and adjacent Gondwana World Heritage parks. Click any marker or trail line for full guides.
+    </p>
+  </PageHero>
 
   <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">
     <BigScrubMap client:load remnants={catalog.remnants} trails={catalog.trails} heightClass="h-[600px]" />

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import ConversionBanner from '../components/ConversionBanner.astro';
 
 const articleSchema = {
@@ -16,21 +17,24 @@ const articleSchema = {
   title="History of the Big Scrub Rainforest NSW · Gondwana, Clearing & Recovery"
   description="How a 23-million-year-old volcano built Australia's largest lowland subtropical rainforest, how 99% was cleared in 40 years, and how the Northern Rivers is bringing the Big Scrub back."
   canonicalPath="/history"
+  ogImage="https://bigscrub.com.au/hero-history.webp"
   jsonLd={articleSchema}
 >
-  <section class="bg-canopy-950 text-mist-50 py-16 sm:py-20">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">23 Million Years in the Making</p>
-      <h1 class="mt-3 font-serif text-4xl sm:text-5xl font-bold text-white leading-tight">
-        History of the Big Scrub Rainforest
-      </h1>
-      <p class="mt-5 text-base sm:text-lg text-mist-100/80 leading-relaxed">
-        The story of North-East NSW’s Big Scrub is one of the most dramatic ecological chapters in Australian history—spanning
-        Gondwanan deep time, millennia of Bundjalung stewardship, the most rapid forest clearing in colonial Australia, and
-        one of the world’s most inspiring community-led rainforest recoveries.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    image="/hero-history.webp"
+    alt="Ancient Big Scrub subtropical rainforest canopy stretching toward the misty Tweed Shield Volcano caldera at dusk"
+    maxWidthClass="max-w-4xl"
+  >
+    <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">23 Million Years in the Making</p>
+    <h1 class="mt-3 font-serif text-4xl sm:text-5xl font-bold text-white leading-tight">
+      History of the Big Scrub Rainforest
+    </h1>
+    <p class="mt-5 text-base sm:text-lg text-mist-100/85 leading-relaxed">
+      The story of North-East NSW’s Big Scrub is one of the most dramatic ecological chapters in Australian history—spanning
+      Gondwanan deep time, millennia of Bundjalung stewardship, the most rapid forest clearing in colonial Australia, and
+      one of the world’s most inspiring community-led rainforest recoveries.
+    </p>
+  </PageHero>
 
   <article class="max-w-4xl mx-auto px-4 sm:px-6 py-14 space-y-12">
     <!-- Timeline Band -->

@@ -1,0 +1,35 @@
+---
+interface Props {
+  image: string;
+  alt: string;
+  maxWidthClass?: string;
+  paddingClass?: string;
+  blurBackdrop?: boolean;
+}
+
+const {
+  image,
+  alt,
+  maxWidthClass = 'max-w-7xl',
+  paddingClass = 'py-16 sm:py-22',
+  blurBackdrop = false,
+} = Astro.props;
+---
+
+<section class="relative overflow-hidden bg-canopy-950 text-mist-50 border-b border-white/10">
+  <img
+    src={image}
+    alt={alt}
+    fetchpriority="high"
+    decoding="async"
+    class:list={[
+      'absolute inset-0 w-full h-full object-cover object-center',
+      blurBackdrop ? 'opacity-30 blur-md scale-110' : 'opacity-65 scale-[1.01]',
+    ]}
+  />
+  <div class="absolute inset-0 bg-gradient-to-r from-canopy-950/95 via-canopy-950/75 to-canopy-950/40" />
+  <div class="absolute inset-0 bg-gradient-to-t from-canopy-950 via-transparent to-canopy-950/45" />
+  <div class={`relative ${maxWidthClass} mx-auto px-4 sm:px-6 ${paddingClass}`}>
+    <slot />
+  </div>
+</section>

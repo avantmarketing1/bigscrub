@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import ConversionBanner from '../components/ConversionBanner.astro';
 import { getCatalog } from '../lib/catalog';
 
@@ -13,19 +14,22 @@ const threatened = catalog.species
   title="Ecological Importance of the Big Scrub Rainforest · Why <1% Matters"
   description="Why the Big Scrub's surviving <1% remnants are listed as a Critically Endangered Ecological Community—harbouring 100+ threatened species, Gondwanan genetics, and vital water catchments."
   canonicalPath="/importance"
+  ogImage="https://bigscrub.com.au/hero-importance.webp"
 >
-  <section class="bg-canopy-950 text-mist-50 py-16 sm:py-20">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Critically Endangered Ecological Community</p>
-      <h1 class="mt-3 font-serif text-4xl sm:text-5xl font-bold text-white leading-tight">
-        Why Every Surviving Patch of the Big Scrub Matters
-      </h1>
-      <p class="mt-5 text-base sm:text-lg text-mist-100/80 leading-relaxed">
-        Despite losing over 99% of its original footprint, the Big Scrub remains one of the most biologically dense terrestrial
-        ecosystems in New South Wales—and an irreplaceable genetic ark for Australia’s subtropical biodiversity.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    image="/hero-importance.webp"
+    alt="Sunlit emerald canopy gap inside the Big Scrub rainforest draped with Staghorn ferns, Bird's Nest ferns, and vines"
+    maxWidthClass="max-w-4xl"
+  >
+    <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Critically Endangered Ecological Community</p>
+    <h1 class="mt-3 font-serif text-4xl sm:text-5xl font-bold text-white leading-tight">
+      Why Every Surviving Patch of the Big Scrub Matters
+    </h1>
+    <p class="mt-5 text-base sm:text-lg text-mist-100/85 leading-relaxed">
+      Despite losing over 99% of its original footprint, the Big Scrub remains one of the most biologically dense terrestrial
+      ecosystems in New South Wales—and an irreplaceable genetic ark for Australia’s subtropical biodiversity.
+    </p>
+  </PageHero>
 
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-14">
     <!-- Four Ecological Pillars -->

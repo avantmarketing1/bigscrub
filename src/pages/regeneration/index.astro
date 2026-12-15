@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import RegenMatcherWidget from '../../components/RegenMatcherWidget';
 import ConversionBanner from '../../components/ConversionBanner.astro';
 ---
@@ -8,24 +9,28 @@ import ConversionBanner from '../../components/ConversionBanner.astro';
   title="Big Scrub Rainforest Regeneration Advice · Planting Guide, Spacing & Species Matcher"
   description="Practical subtropical rainforest regeneration advice for Northern Rivers NSW landowners. Match native species to your soil & landform, manage weeds, and build your free property plan in Canopy."
   canonicalPath="/regeneration"
+  ogImage="https://bigscrub.com.au/hero-regeneration.webp"
 >
-  <section class="bg-canopy-950 text-mist-50 py-14 sm:py-18">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Northern Rivers Landowner Field Guide</p>
-      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Rainforest Regeneration Advice</h1>
-      <p class="mt-4 text-base text-mist-100/80 max-w-3xl leading-relaxed">
-        Restoring Big Scrub rainforest on a Northern Rivers property is one of the highest-impact ecological legacies you can
-        create—cooling creeks, buffering floods, bringing back fruit-doves and koalas, and replacing high-maintenance weeds
-        with a self-sustaining closed canopy within 3 to 5 years.
-      </p>
+  <PageHero
+    image="/hero-regeneration.webp"
+    alt="Thriving Big Scrub rainforest regeneration corridor along a Northern Rivers red basalt creek bank"
+    maxWidthClass="max-w-6xl"
+    paddingClass="py-16 sm:py-20"
+  >
+    <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Northern Rivers Landowner Field Guide</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Rainforest Regeneration Advice</h1>
+    <p class="mt-4 text-base text-mist-100/85 max-w-3xl leading-relaxed">
+      Restoring Big Scrub rainforest on a Northern Rivers property is one of the highest-impact ecological legacies you can
+      create—cooling creeks, buffering floods, bringing back fruit-doves and koalas, and replacing high-maintenance weeds
+      with a self-sustaining closed canopy within 3 to 5 years.
+    </p>
 
-      <div class="mt-6 flex flex-wrap gap-3 text-sm">
-        <a href="#matcher" class="px-4 py-2.5 rounded-xl bg-fern-500 text-canopy-950 font-bold">Species Matcher Tool</a>
-        <a href="/regeneration/weeds" class="px-4 py-2.5 rounded-xl bg-white/10 text-white font-semibold hover:bg-white/15">Weed Control Guide</a>
-        <a href="/regeneration/vmp-and-grants" class="px-4 py-2.5 rounded-xl bg-white/10 text-white font-semibold hover:bg-white/15">Council VMPs &amp; Grants</a>
-      </div>
+    <div class="mt-6 flex flex-wrap gap-3 text-sm">
+      <a href="#matcher" class="px-4 py-2.5 rounded-xl bg-fern-500 text-canopy-950 font-bold">Species Matcher Tool</a>
+      <a href="/regeneration/weeds" class="px-4 py-2.5 rounded-xl bg-white/10 text-white font-semibold hover:bg-white/15 backdrop-blur-sm">Weed Control Guide</a>
+      <a href="/regeneration/vmp-and-grants" class="px-4 py-2.5 rounded-xl bg-white/10 text-white font-semibold hover:bg-white/15 backdrop-blur-sm">Council VMPs &amp; Grants</a>
     </div>
-  </section>
+  </PageHero>
 
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-14">
     <!-- Interactive Species Matcher -->

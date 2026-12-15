@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import ConversionBanner from '../../components/ConversionBanner.astro';
 import { getCatalog } from '../../lib/catalog';
 
@@ -11,18 +12,21 @@ const remBySlug = new Map(catalog.remnants.map((r) => [r.slug, r]));
   title="Big Scrub Rainforest Hiking Trails · Walks, Boardwalks, Waterfalls & GPX"
   description="Complete hiking trail directory for the Big Scrub Rainforest & Nightcap National Park in North-East NSW. Distances, grades, accessibility, offline GPX tracks, and wildlife checklists."
   canonicalPath="/trails"
+  ogImage="https://bigscrub.com.au/hero-trails.webp"
 >
-  <section class="bg-canopy-950 text-mist-50 py-14 sm:py-18">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Offline Field Ready · Free GPX Downloads</p>
-      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Hiking Trails</h1>
-      <p class="mt-4 text-base text-mist-100/80 max-w-3xl leading-relaxed">
-        From an effortless 350-metre wheelchair boardwalk beneath ancient Strangler Figs at Victoria Park to the dramatic
-        7.5 km Minyon Falls palm-gorge circuit. Open any trail page before heading out to cache it offline for zero-reception
-        rainforest gullies.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    image="/hero-trails.webp"
+    alt="Misty subtropical rainforest waterfall cascading into a Bangalow Palm gorge along a Northern Rivers bushwalking trail"
+    paddingClass="py-16 sm:py-20"
+  >
+    <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Offline Field Ready · Free GPX Downloads</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Hiking Trails</h1>
+    <p class="mt-4 text-base text-mist-100/85 max-w-3xl leading-relaxed">
+      From an effortless 350-metre wheelchair boardwalk beneath ancient Strangler Figs at Victoria Park to the dramatic
+      7.5 km Minyon Falls palm-gorge circuit. Open any trail page before heading out to cache it offline for zero-reception
+      rainforest gullies.
+    </p>
+  </PageHero>
 
   <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

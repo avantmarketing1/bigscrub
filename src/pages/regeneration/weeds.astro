@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import ConversionBanner from '../../components/ConversionBanner.astro';
 
 const weeds = [
@@ -52,17 +53,21 @@ const weeds = [
   title="Big Scrub Rainforest Weed Control Guide · Camphor, Lantana & Madeira Vine"
   description="Ethical, proven Northern Rivers weed management strategies for Camphor Laurel, Madeira Vine, Cat's Claw Creeper, Lantana, Privet, and Dutchman's Pipe in Big Scrub rainforest restoration."
   canonicalPath="/regeneration/weeds"
+  ogImage="https://bigscrub.com.au/hero-regeneration.webp"
 >
-  <section class="bg-canopy-950 text-mist-50 py-14">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6">
-      <a href="/regeneration" class="text-xs font-semibold text-fern-400 hover:underline">&larr; Back to Regeneration Hub</a>
-      <h1 class="mt-3 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Environmental Weed Control Guide</h1>
-      <p class="mt-4 text-base text-mist-100/80 max-w-3xl leading-relaxed">
-        Effective bush regeneration follows the Bradley Method: work from the healthiest native bush outward, minimise soil
-        disturbance, and let native canopy regeneration set the pace of weed removal.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    image="/hero-regeneration.webp"
+    alt="Big Scrub subtropical rainforest restoration and invasive weed recovery in North-East NSW"
+    maxWidthClass="max-w-5xl"
+    paddingClass="py-14 sm:py-18"
+  >
+    <a href="/regeneration" class="text-xs font-semibold text-fern-400 hover:underline">&larr; Back to Regeneration Hub</a>
+    <h1 class="mt-3 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Environmental Weed Control Guide</h1>
+    <p class="mt-4 text-base text-mist-100/85 max-w-3xl leading-relaxed">
+      Effective bush regeneration follows the Bradley Method: work from the healthiest native bush outward, minimise soil
+      disturbance, and let native canopy regeneration set the pace of weed removal.
+    </p>
+  </PageHero>
 
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-10">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

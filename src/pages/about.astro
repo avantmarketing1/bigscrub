@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import ConversionBanner from '../components/ConversionBanner.astro';
 import { getCatalog } from '../lib/catalog';
 
@@ -10,13 +11,17 @@ const catalog = getCatalog();
   title="About bigscrub.com.au · Data Sources, Image Licenses & Field to Forest Farm"
   description="Scientific methodology, open-license CC-BY photography attribution, NSW sensitive-species geoprivacy policy, and the Northern Rivers stewards behind bigscrub.com.au."
   canonicalPath="/about"
+  ogImage="https://bigscrub.com.au/hero-bigscrub.webp"
 >
-  <section class="bg-canopy-950 text-mist-50 py-14">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Methodology, Ethics &amp; Stewardship</p>
-      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">About This Showcase</h1>
-    </div>
-  </section>
+  <PageHero
+    image="/hero-bigscrub.webp"
+    alt="The Big Scrub lowland subtropical rainforest canopy in North-East NSW"
+    maxWidthClass="max-w-4xl"
+    paddingClass="py-14 sm:py-18"
+  >
+    <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Methodology, Ethics &amp; Stewardship</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">About This Showcase</h1>
+  </PageHero>
 
   <article class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-10 prose-rainforest">
     <section>

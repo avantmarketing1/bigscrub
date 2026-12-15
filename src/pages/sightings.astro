@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import SightingsBoard from '../components/SightingsBoard';
 import ConversionBanner from '../components/ConversionBanner.astro';
 import { getCatalog } from '../lib/catalog';
@@ -17,17 +18,21 @@ const remnantOptions = catalog.remnants.map((r) => ({ slug: r.slug, name: r.name
   title="Big Scrub Wildlife & Flora Sightings Log · Community Field Reports"
   description="Recent verified wildlife and native flora sightings across Big Scrub Rainforest remnants in North-East NSW. Submit your field observations with automatic sensitive-species geoprivacy."
   canonicalPath="/sightings"
+  ogImage="https://bigscrub.com.au/hero-sightings.webp"
 >
-  <section class="bg-canopy-950 text-mist-50 py-14">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Citizen Science · Cloudflare D1 Live Log</p>
-      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Community Sightings</h1>
-      <p class="mt-4 text-base text-mist-100/80 max-w-3xl leading-relaxed">
-        Track seasonal fruiting events, migrating Wompoo Fruit-Doves, Platypus appearances, and rainforest wildlife across
-        Northern Rivers remnants. Every submission is moderated and sensitive species locations are automatically generalized.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    image="/hero-sightings.webp"
+    alt="Tranquil misty dawn creek pool surrounded by Bangalow Palms and ferns in the Big Scrub rainforest"
+    maxWidthClass="max-w-6xl"
+    paddingClass="py-14 sm:py-18"
+  >
+    <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Citizen Science · Live Field Log</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Community Sightings</h1>
+    <p class="mt-4 text-base text-mist-100/85 max-w-3xl leading-relaxed">
+      Track seasonal fruiting events, migrating Wompoo Fruit-Doves, Platypus appearances, and rainforest wildlife across
+      Northern Rivers remnants. Every submission is moderated and sensitive species locations are automatically generalized.
+    </p>
+  </PageHero>
 
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-12">
     <SightingsBoard client:load speciesOptions={speciesOptions} remnantOptions={remnantOptions} />

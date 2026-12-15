@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import ConversionBanner from '../../components/ConversionBanner.astro';
 import { getCatalog } from '../../lib/catalog';
 
@@ -10,17 +11,20 @@ const catalog = getCatalog();
   title="Big Scrub Rainforest Visitor Guides · Victoria Park, Booyong, Rocky Creek Dam & More"
   description="Plan your visit to the Big Scrub Rainforest in North-East NSW. Complete visitor guides to Victoria Park, Booyong, Boatharbour, Rocky Creek Dam, Minyon Falls, and Protesters Falls."
   canonicalPath="/visit"
+  ogImage="https://bigscrub.com.au/hero-visit.webp"
 >
-  <section class="bg-canopy-950 text-mist-50 py-14 sm:py-18">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Northern Rivers NSW Field Guides</p>
-      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Visitor Guides &amp; Remnants</h1>
-      <p class="mt-4 text-base text-mist-100/80 max-w-3xl leading-relaxed">
-        Step beneath ancient 35-metre Strangler Figs and White Booyongs less than 30 minutes from Lismore, Ballina, and Byron
-        Bay. Explore every accessible remnant reserve plus the bordering Gondwana World Heritage sanctuaries.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    image="/hero-visit.webp"
+    alt="Elevated timber boardwalk winding beneath towering mossy buttressed fig trees in the Big Scrub rainforest"
+    paddingClass="py-16 sm:py-20"
+  >
+    <p class="text-xs font-semibold uppercase tracking-widest text-fern-400">Northern Rivers NSW Field Guides</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-bold text-white">Big Scrub Visitor Guides &amp; Remnants</h1>
+    <p class="mt-4 text-base text-mist-100/85 max-w-3xl leading-relaxed">
+      Step beneath ancient 35-metre Strangler Figs and White Booyongs less than 30 minutes from Lismore, Ballina, and Byron
+      Bay. Explore every accessible remnant reserve plus the bordering Gondwana World Heritage sanctuaries.
+    </p>
+  </PageHero>
 
   <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-12">
     <!-- Visitor Safety & Biosecurity Strip -->
