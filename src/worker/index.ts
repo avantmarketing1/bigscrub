@@ -528,7 +528,8 @@ app.post('/api/leads', async (c) => {
   const firstName = (body.first_name || '').trim().slice(0, 60);
   const postcode = (body.postcode || '').trim().slice(0, 10);
   const landownerType = (body.landowner_type || 'rural_landowner').trim().slice(0, 40);
-  const leadMagnet = (body.lead_magnet || 'big-scrub-regen-guide').trim().slice(0, 60);
+  const rawMagnet = (body.lead_magnet || 'big-scrub-regen').trim().slice(0, 60);
+  const leadMagnet = rawMagnet === 'big-scrub-regen-checklist' || rawMagnet === 'big-scrub-regen-guide' ? 'big-scrub-regen' : rawMagnet;
   const sourcePath = (body.source_path || '/regeneration').trim().slice(0, 140);
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -543,16 +544,18 @@ app.post('/api/leads', async (c) => {
     .run();
 
   const leadId = inserted.meta?.last_row_id;
+  let downloadUrl: string | null = null;
 
   // Private Worker-to-Worker Service Binding into fieldtoforest-site (/api/funnel/subscribe)
-  // Zero public secrets required; forwards visitor IP & UA cleanly for per-visitor rate limiting.
+  // Routes directly to the 'big-scrub-regen' lead magnet managed in Field to Forest /admin.
   if (c.env.FTF_SITE) {
     const visitorIp = c.req.header('CF-Connecting-IP') || '';
     const visitorUa = c.req.header('User-Agent') || 'Mozilla/5.0 BigScrubLeadSync';
     const payload: Record<string, string> = {
       email,
       first_name: firstName,
-      tag: 'bigscrub',
+      lead_magnet: leadMagnet,
+      tag: 'big-scrub-regen',
       utm_source: 'bigscrub',
       utm_medium: 'lead_magnet',
       utm_campaign: leadMagnet,
@@ -561,8 +564,8 @@ app.post('/api/leads', async (c) => {
     };
     if (!firstName) payload.email_only = '1';
 
-    c.executionCtx.waitUntil(
-      c.env.FTF_SITE.fetch('https://fieldtoforestfarm.com.au/api/funnel/subscribe', {
+    try {
+      const ftfRes = await c.env.FTF_SITE.fetch('https://fieldtoforestfarm.com.au/api/funnel/subscribe', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -572,19 +575,29 @@ app.post('/api/leads', async (c) => {
           ...(visitorIp ? { 'X-Forwarded-For': visitorIp } : {}),
         },
         body: JSON.stringify(payload),
-      })
-        .then(async (res) => {
-          if (res.ok && leadId) {
-            await c.env.DB.prepare('UPDATE leads SET synced_to_ftf = 1 WHERE id = ?').bind(leadId).run();
-          }
-        })
-        .catch(() => {})
-    );
+      });
+      if (ftfRes.ok) {
+        const ftfData = (await ftfRes.json().catch(() => ({}))) as { downloadUrl?: string };
+        if (ftfData.downloadUrl) {
+          downloadUrl = ftfData.downloadUrl.startsWith('http')
+            ? ftfData.downloadUrl
+            : `${c.env.FTF_URL.replace(/\/+$/, '')}${ftfData.downloadUrl}`;
+        }
+        if (leadId) {
+          c.executionCtx.waitUntil(
+            c.env.DB.prepare('UPDATE leads SET synced_to_ftf = 1 WHERE id = ?').bind(leadId).run().catch(() => {})
+          );
+        }
+      }
+    } catch {
+      // Do not fail the user's request if downstream email sync is temporarily unavailable
+    }
   }
 
   return c.json({
     ok: true,
-    message: 'Unlocked! Your Big Scrub Landowner Field & Regeneration Checklist is ready.',
+    message: 'Sent! Check your inbox for the 5-Year Big Scrub Planting & Weed Control Checklist (or download it instantly below).',
+    download_url: downloadUrl,
     canopy_url: `/go/canopy-regen?from=${encodeURIComponent(leadMagnet)}`,
   });
 });

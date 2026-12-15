@@ -40,6 +40,7 @@ export default function RegenMatcherWidget() {
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileReset, setTurnstileReset] = useState(0);
   const [leadDone, setLeadDone] = useState<string | null>(null);
+  const [leadDownloadUrl, setLeadDownloadUrl] = useState<string | null>(null);
   const [leadBusy, setLeadBusy] = useState(false);
 
   async function runMatcher(e: React.FormEvent) {
@@ -74,14 +75,15 @@ export default function RegenMatcherWidget() {
           first_name: firstName,
           postcode,
           landowner_type: 'rural_landowner',
-          lead_magnet: 'big-scrub-regen-checklist',
+          lead_magnet: 'big-scrub-regen',
           source_path: window.location.pathname,
           'cf-turnstile-response': turnstileToken,
         }),
       });
-      const data = (await res.json()) as { message?: string; error?: string };
+      const data = (await res.json()) as { message?: string; download_url?: string | null; error?: string };
       if (res.ok) {
-        setLeadDone(data.message || 'Unlocked! Launch Canopy below to save your full property plan.');
+        setLeadDone(data.message || 'Sent! Check your inbox for your 5-Year Big Scrub Checklist.');
+        setLeadDownloadUrl(data.download_url || null);
       } else {
         setError(data.error || 'Please check your email address.');
       }
@@ -240,15 +242,27 @@ export default function RegenMatcherWidget() {
 
             <div className="lg:col-span-6">
               {leadDone ? (
-                <div className="rounded-xl bg-canopy-800/80 border border-fern-500/40 p-4">
+                <div className="rounded-xl bg-canopy-800/80 border border-fern-500/40 p-4 space-y-3">
                   <p className="text-sm font-semibold text-emerald-200">{leadDone}</p>
-                  <a
-                    href={result.canopy_cta_url}
-                    rel="noopener"
-                    className="inline-block mt-3 px-4 py-2 rounded-lg bg-fern-500 text-canopy-950 text-xs font-bold"
-                  >
-                    Open Your Free Canopy Property Map Now &rarr;
-                  </a>
+                  <div className="flex flex-wrap gap-2.5">
+                    {leadDownloadUrl && (
+                      <a
+                        href={leadDownloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block px-4 py-2 rounded-lg bg-fern-500 hover:bg-fern-400 text-canopy-950 text-xs font-bold transition-colors"
+                      >
+                        Download 5-Year Checklist (PDF) &darr;
+                      </a>
+                    )}
+                    <a
+                      href={result.canopy_cta_url}
+                      rel="noopener"
+                      className="inline-block px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors"
+                    >
+                      Open Your Free Canopy Property Map &rarr;
+                    </a>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={submitLead} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
