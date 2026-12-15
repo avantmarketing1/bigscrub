@@ -221,20 +221,20 @@
       },
       "media": [
         {
-          "r2_key_thumb": "species/cantharellus-concinnus/hero-400w.webp",
-          "r2_key_large": "species/cantharellus-concinnus/hero-1000w.webp",
+          "r2_key_thumb": "species/cantharellus-concinnus/hero-74371439-400w.webp",
+          "r2_key_large": "species/cantharellus-concinnus/hero-74371439-1000w.webp",
           "media_role": "hero",
           "alt_text": "Australian Chanterelle (Cantharellus concinnus) in subtropical rainforest habitat",
-          "photographer_name": "Sofia Zvolanek",
+          "photographer_name": "John Walter",
           "license_code": "CC-BY 4.0",
           "license_url": "https://creativecommons.org/licenses/by/4.0/",
           "source_platform": "iNaturalist",
-          "source_url": "https://www.inaturalist.org/observations/281881066",
-          "source_observation_id": "281881066",
+          "source_url": "https://www.inaturalist.org/observations/46894759",
+          "source_observation_id": "46894759",
           "qa_status": "approved",
           "sort_order": 0,
-          "width_px": 768,
-          "height_px": 1024
+          "width_px": 1000,
+          "height_px": 804
         }
       ],
       "inat_taxon_id": 550504,
