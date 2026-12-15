@@ -7,8 +7,6 @@ import { timingSafeEqual } from './lib/crypto';
 type WorkerBindings = Cloudflare.Env & {
   TURNSTILE_SECRET_KEY?: string;
   ADMIN_PASSWORD?: string;
-  FTF_WEBHOOK_URL?: string;
-  FTF_WEBHOOK_SECRET?: string;
 };
 
 const app = new Hono<{ Bindings: WorkerBindings }>();
@@ -502,36 +500,47 @@ app.post('/api/leads', async (c) => {
     return c.json({ error: 'Please enter a valid email address.' }, 400);
   }
 
-  await c.env.DB.prepare(
+  const inserted = await c.env.DB.prepare(
     `INSERT INTO leads (email, first_name, postcode, landowner_type, lead_magnet, source_path)
      VALUES (?, ?, ?, ?, ?, ?)`
   )
     .bind(email, firstName || null, postcode || null, landownerType, leadMagnet, sourcePath)
     .run();
 
-  // Optional async webhook forward to Field to Forest Farm email funnel
-  if (c.env.FTF_WEBHOOK_URL) {
+  const leadId = inserted.meta?.last_row_id;
+
+  // Private Worker-to-Worker Service Binding into fieldtoforest-site (/api/funnel/subscribe)
+  // Zero public secrets required; forwards visitor IP & UA cleanly for per-visitor rate limiting.
+  if (c.env.FTF_SITE) {
+    const visitorIp = c.req.header('CF-Connecting-IP') || '';
+    const visitorUa = c.req.header('User-Agent') || 'Mozilla/5.0 BigScrubLeadSync';
+    const payload: Record<string, string> = {
+      email,
+      first_name: firstName,
+      tag: 'bigscrub',
+      utm_source: 'bigscrub',
+      utm_medium: 'lead_magnet',
+      utm_campaign: leadMagnet,
+      utm_content: postcode ? `${sourcePath}|${postcode}` : sourcePath,
+      ref: `${c.env.SITE_URL}${sourcePath}`,
+    };
+    if (!firstName) payload.email_only = '1';
+
     c.executionCtx.waitUntil(
-      fetch(c.env.FTF_WEBHOOK_URL, {
+      c.env.FTF_SITE.fetch('https://fieldtoforestfarm.com.au/api/funnel/subscribe', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(c.env.FTF_WEBHOOK_SECRET ? { 'X-Funnel-Secret': c.env.FTF_WEBHOOK_SECRET } : {}),
+          Accept: 'application/json',
+          'User-Agent': visitorUa,
+          Referer: `${c.env.SITE_URL}${sourcePath}`,
+          ...(visitorIp ? { 'X-Forwarded-For': visitorIp } : {}),
         },
-        body: JSON.stringify({
-          email,
-          first_name: firstName,
-          postcode,
-          source: 'bigscrub.com.au',
-          lead_magnet: leadMagnet,
-          source_path: sourcePath,
-        }),
+        body: JSON.stringify(payload),
       })
         .then(async (res) => {
-          if (res.ok) {
-            await c.env.DB.prepare('UPDATE leads SET synced_to_ftf = 1 WHERE email = ? ORDER BY id DESC LIMIT 1')
-              .bind(email)
-              .run();
+          if (res.ok && leadId) {
+            await c.env.DB.prepare('UPDATE leads SET synced_to_ftf = 1 WHERE id = ?').bind(leadId).run();
           }
         })
         .catch(() => {})

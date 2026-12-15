@@ -35,6 +35,12 @@
       "bucket_name": "bigscrub-media"
     }
   ],
+  "services": [
+    {
+      "binding": "FTF_SITE",
+      "service": "fieldtoforest-site"
+    }
+  ],
   "vars": {
     "SITE_URL": "https://bigscrub.com.au",
     "MEDIA_URL": "https://bigscrub.com.au/media",

@@ -32,7 +32,7 @@ pnpm run dev:worker
 pnpm run deploy
 ```
 
-## Optional Production Secrets (Set via `wrangler secret put`)
-- `ADMIN_PASSWORD` — Protects `/api/admin/*` (sighting moderation, trail alerts, attribution stats).
-- `TURNSTILE_SECRET_KEY` — Enables Cloudflare Turnstile server-side validation on `/api/sightings` and `/api/leads`.
-- `FTF_WEBHOOK_URL` & `FTF_WEBHOOK_SECRET` — Automatically forwards opted-in landowner leads to `fieldtoforestfarm.com.au`'s email sequence.
+## Lead Sync & Optional Production Secrets
+- **Automatic Field to Forest Funnel Sync:** Configured via Cloudflare Service Binding (`FTF_SITE` → `fieldtoforest-site`) calling `/api/funnel/subscribe` privately over Cloudflare's internal RPC—no public webhook secrets required.
+- `ADMIN_PASSWORD` *(optional, via `wrangler secret put`)* — Protects `/api/admin/*` (sighting moderation, trail alerts, attribution stats).
+- `TURNSTILE_SECRET_KEY` *(optional, via `wrangler secret put`)* — Enables Cloudflare Turnstile server-side validation on `/api/sightings` and `/api/leads`.
