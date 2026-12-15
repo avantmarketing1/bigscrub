@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import TurnstileWidget from './TurnstileWidget';
 
 interface MatchedSpecies {
   slug: string;
@@ -36,6 +37,8 @@ export default function RegenMatcherWidget() {
   const [email, setEmail] = useState('');
   const [firstName, setFirstName] = useState('');
   const [postcode, setPostcode] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [leadDone, setLeadDone] = useState<string | null>(null);
   const [leadBusy, setLeadBusy] = useState(false);
 
@@ -73,6 +76,7 @@ export default function RegenMatcherWidget() {
           landowner_type: 'rural_landowner',
           lead_magnet: 'big-scrub-regen-checklist',
           source_path: window.location.pathname,
+          'cf-turnstile-response': turnstileToken,
         }),
       });
       const data = (await res.json()) as { message?: string; error?: string };
@@ -83,6 +87,7 @@ export default function RegenMatcherWidget() {
       }
     } finally {
       setLeadBusy(false);
+      setTurnstileReset((n) => n + 1);
     }
   }
 
@@ -270,6 +275,14 @@ export default function RegenMatcherWidget() {
                     onChange={(e) => setEmail(e.target.value)}
                     className="sm:col-span-2 px-3 py-2 rounded-lg bg-white/10 border border-white/15 text-sm text-white placeholder:text-mist-100/50"
                   />
+                  <div className="sm:col-span-2">
+                    <TurnstileWidget
+                      action="lead"
+                      theme="dark"
+                      onToken={setTurnstileToken}
+                      resetCounter={turnstileReset}
+                    />
+                  </div>
                   <button
                     type="submit"
                     disabled={leadBusy}

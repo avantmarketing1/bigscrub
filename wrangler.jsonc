@@ -45,6 +45,7 @@
     "SITE_URL": "https://bigscrub.com.au",
     "MEDIA_URL": "https://bigscrub.com.au/media",
     "FTF_URL": "https://fieldtoforestfarm.com.au",
-    "SHOP_PROMO_CODE": "FOREST15"
+    "SHOP_PROMO_CODE": "FOREST15",
+    "TURNSTILE_HOSTNAMES": "bigscrub.com.au,www.bigscrub.com.au"
   }
 }

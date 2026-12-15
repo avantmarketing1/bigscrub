@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import TurnstileWidget from './TurnstileWidget';
 
 interface SightingRow {
   id: number;
@@ -32,6 +33,8 @@ export default function SightingsBoard({ speciesOptions, remnantOptions }: Props
   const [observedOn, setObservedOn] = useState(() => new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState('');
   const [website, setWebsite] = useState(''); // Honeypot
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [statusMsg, setStatusMsg] = useState('');
   const [errMsg, setErrMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -62,6 +65,7 @@ export default function SightingsBoard({ speciesOptions, remnantOptions }: Props
           observed_on: observedOn,
           notes,
           website,
+          'cf-turnstile-response': turnstileToken,
         }),
       });
       const data = (await res.json()) as { message?: string; error?: string };
@@ -77,6 +81,7 @@ export default function SightingsBoard({ speciesOptions, remnantOptions }: Props
       setErrMsg('Network error submitting sighting.');
     } finally {
       setSubmitting(false);
+      setTurnstileReset((n) => n + 1);
     }
   }
 
@@ -225,6 +230,12 @@ export default function SightingsBoard({ speciesOptions, remnantOptions }: Props
                 className="w-full px-3 py-2 rounded-xl border border-mist-200 bg-mist-50/70 text-sm"
               />
             </div>
+
+            <TurnstileWidget
+              action="sighting"
+              onToken={setTurnstileToken}
+              resetCounter={turnstileReset}
+            />
 
             {statusMsg && <p className="text-xs font-semibold text-canopy-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">{statusMsg}</p>}
             {errMsg && <p className="text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3">{errMsg}</p>}

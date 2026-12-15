@@ -6,6 +6,8 @@ import { timingSafeEqual } from './lib/crypto';
 
 type WorkerBindings = Cloudflare.Env & {
   TURNSTILE_SECRET_KEY?: string;
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_HOSTNAMES?: string;
   ADMIN_PASSWORD?: string;
   ARCGIS_API_KEY?: string;
 };
@@ -52,7 +54,7 @@ app.get('/media/*', async (c) => {
 });
 
 // ═══════════════════════════════════════════════════════════════════════
-// 1b. SAFE MAP CONFIG ENDPOINT (Exposes Referrer-Scoped ARCGIS_API_KEY)
+// 1b. SAFE PUBLIC CONFIG ENDPOINTS (Map & Turnstile Public Site Key)
 // ═══════════════════════════════════════════════════════════════════════
 app.get('/api/map-config', async (c) => {
   return c.json(
@@ -63,6 +65,18 @@ app.get('/api/map-config', async (c) => {
     200,
     {
       'Cache-Control': 'private, max-age=300',
+    }
+  );
+});
+
+app.get('/api/public-config', async (c) => {
+  return c.json(
+    {
+      turnstile_site_key: (c.env.TURNSTILE_SITE_KEY || '').trim(),
+    },
+    200,
+    {
+      'Cache-Control': 'public, max-age=300',
     }
   );
 });
@@ -441,11 +455,13 @@ app.post('/api/sightings', async (c) => {
     return c.json({ ok: true, message: 'Thank you for your sighting submission.' });
   }
 
-  const tsCheck = await verifyTurnstileToken(
-    body.turnstile_token,
-    c.env.TURNSTILE_SECRET_KEY,
-    c.req.header('CF-Connecting-IP') || null
-  );
+  const tsCheck = await verifyTurnstileToken({
+    token: body['cf-turnstile-response'] || body.turnstile_token,
+    secret: c.env.TURNSTILE_SECRET_KEY,
+    expectedAction: 'sighting',
+    allowedHostnamesCsv: c.env.TURNSTILE_HOSTNAMES,
+    remoteIp: c.req.header('CF-Connecting-IP') || null,
+  });
   if (!tsCheck.ok) {
     return c.json({ error: tsCheck.reason || 'Verification failed' }, 403);
   }
@@ -497,11 +513,13 @@ app.post('/api/leads', async (c) => {
     return c.json({ ok: true, download_url: '/regeneration/checklist' });
   }
 
-  const tsCheck = await verifyTurnstileToken(
-    body.turnstile_token,
-    c.env.TURNSTILE_SECRET_KEY,
-    c.req.header('CF-Connecting-IP') || null
-  );
+  const tsCheck = await verifyTurnstileToken({
+    token: body['cf-turnstile-response'] || body.turnstile_token,
+    secret: c.env.TURNSTILE_SECRET_KEY,
+    expectedAction: 'lead',
+    allowedHostnamesCsv: c.env.TURNSTILE_HOSTNAMES,
+    remoteIp: c.req.header('CF-Connecting-IP') || null,
+  });
   if (!tsCheck.ok) {
     return c.json({ error: tsCheck.reason || 'Verification failed' }, 403);
   }
