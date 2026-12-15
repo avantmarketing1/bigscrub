@@ -575,8 +575,8 @@ app.post('/api/leads', async (c) => {
 // 7. ZERO-LATENCY OUTBOUND ATTRIBUTION REDIRECTS (/go/:target)
 // ═══════════════════════════════════════════════════════════════════════
 const REDIRECT_TARGETS: Record<string, { path: string; campaign: string; promo?: boolean }> = {
-  canopy: { path: '/apps', campaign: 'canopy_ecosystem' },
-  'canopy-regen': { path: '/rainforest/app', campaign: 'canopy_regen_planner' },
+  canopy: { path: '/rainforest', campaign: 'canopy_ecosystem' },
+  'canopy-regen': { path: '/rainforest', campaign: 'canopy_regen_planner' },
   consulting: { path: '/consulting', campaign: 'consulting_hub' },
   'consulting-vmp': { path: '/consulting/vmp', campaign: 'consulting_vmp' },
   'consulting-kpom': { path: '/consulting/kpom', campaign: 'consulting_kpom' },
