@@ -10,5 +10,5 @@
     "types": ["node"]
   },
   "include": ["src/**/*", "scripts/**/*", "worker-configuration.d.ts"],
-  "exclude": ["dist", "node_modules", ".wrangler"]
+  "exclude": ["dist", "node_modules", ".wrangler", "scripts/build-dataset.ts"]
 }

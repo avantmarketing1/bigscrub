@@ -762,6 +762,7 @@ app.get('/go/:target', async (c) => {
       .catch(() => {})
   );
 
+  c.header('X-Robots-Tag', 'noindex, nofollow');
   return c.redirect(dest.toString(), 302);
 });
 

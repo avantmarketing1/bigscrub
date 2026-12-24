@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/admin/
+Disallow: /go/
 
 Sitemap: https://bigscrub.com.au/sitemap.xml
